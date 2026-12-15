@@ -275,6 +275,17 @@
     </form>
   </div>
 
+  <!-- 코드 파일 새 버전 알림 (내 프로젝트의 Code.gs가 오래되었을 때만 보임) -->
+  <div id="code-update-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[65] w-[92%] max-w-xl px-4 py-3 rounded-2xl bg-rose-600 text-white shadow-2xl flex items-center gap-3">
+    <span class="text-xl flex-shrink-0">🔧</span>
+    <div class="flex-1 min-w-0 text-xs font-bold leading-snug">
+      <b class="block text-sm font-black">코드 파일 새 버전이 나왔어요</b>
+      안내 웹페이지의 ‘이미 쓰고 있어요’를 보고 코드 파일만 바꿔 주세요. 반 내용은 그대로 남아요.
+    </div>
+    <a href="https://claude.ai/artifact/4ngYSeXJzYtMCC3cc6X6BB#upd" target="_blank" rel="noopener" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-white text-rose-700 text-xs font-black whitespace-nowrap">안내 보기</a>
+    <button type="button" onclick="dismissCodeUpdateBanner()" class="flex-shrink-0 px-2 py-1 rounded-lg hover:bg-white/20 text-xs font-black whitespace-nowrap">오늘은 닫기</button>
+  </div>
+
   <!-- 소리 활성화 안내 (브라우저 정책상 한 번 터치해야 소리가 납니다) -->
   <button id="audio-hint" type="button" onclick="initAudioContext(); setTimeout(updateAudioHint, 200);" class="hidden fixed bottom-4 left-4 z-[60] px-3.5 py-2 rounded-full bg-amber-500 text-white text-xs font-black shadow-lg animate-pulse">
     🔈 화면을 한 번 터치하면 차임벨 소리가 켜져요
@@ -793,7 +804,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-6</span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-7</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -4576,10 +4587,59 @@
       toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), durationMs);
     }
 
+    // =====================================================================
+    // 코드 파일(Code.gs) 새 버전 알림
+    //   화면(이 파일)은 깃허브에서 저절로 새 버전이 되지만, 코드 파일은 각자 붙여넣어야 함.
+    //   코드 파일을 꼭 바꿔야 하는 기능을 낼 때: Code.gs의 SERVER_VERSION과 아래 REQUIRED_SERVER_VERSION을 같은 값으로 올림.
+    // =====================================================================
+    const REQUIRED_SERVER_VERSION = '2026-12-15-6';
+    const BASE_SERVER_VERSION = '2026-12-15-6';   // 버전을 알려 주기 전의 자동 새 버전 코드 파일
+    const CODE_BANNER_KEY = 'smart_board_code_banner_closed';
+
+    function compareVersion(a, b) {
+      const pa = String(a).split('-').map(n => parseInt(n, 10) || 0);
+      const pb = String(b).split('-').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d) return d;
+      }
+      return 0;
+    }
+
+    function getServerCodeVersion() {
+      return SERVER_CONFIG.serverVersion || BASE_SERVER_VERSION;
+    }
+
+    function isServerCodeOutdated() {
+      return HAS_SERVER && compareVersion(getServerCodeVersion(), REQUIRED_SERVER_VERSION) < 0;
+    }
+
+    function codeBannerCloseMark() {
+      return REQUIRED_SERVER_VERSION + '|' + new Date().toDateString();
+    }
+
+    function updateCodeVersionUI() {
+      const outdated = isServerCodeOutdated();
+      const status = document.getElementById('code-version-status');
+      if (status) {
+        status.textContent = !HAS_SERVER ? '' : (outdated ? '· 코드 파일 바꿔야 해요 🔧' : '· 코드 파일 최신 ✅');
+        status.style.color = outdated ? '#e11d48' : '#059669';
+      }
+      let closedToday = false;
+      try { closedToday = localStorage.getItem(CODE_BANNER_KEY) === codeBannerCloseMark(); } catch (e) {}
+      document.getElementById('code-update-banner')?.classList.toggle('hidden', !outdated || closedToday);
+    }
+
+    function dismissCodeUpdateBanner() {
+      try { localStorage.setItem(CODE_BANNER_KEY, codeBannerCloseMark()); } catch (e) {}
+      document.getElementById('code-update-banner')?.classList.add('hidden');
+    }
+
     window.onload = function() {
       renderChimeLists();
       decideInitialViewMode();
       initSavedCustomFont();
+      updateCodeVersionUI();
       startApp();
       setInterval(updateLiveClockAndPeriod, 1000);
       setInterval(tickTimer, 1000);
