@@ -271,6 +271,38 @@
       display: none !important;
     }
 
+    /* ===== 교실 종합 설정 창: 글씨 크게, 고칠 수 있는 칸은 회색 바탕 + 테두리로 또렷하게 ===== */
+    #settings-modal > div { max-width: 60rem; }
+    #settings-modal .text-\[10px\] { font-size: 13px !important; line-height: 1.45; }
+    #settings-modal .text-\[11px\] { font-size: 14px !important; line-height: 1.5; }
+    #settings-modal .text-xs { font-size: 15px !important; line-height: 1.5; }
+    #settings-modal .text-sm { font-size: 16px !important; }
+    #settings-modal .text-base { font-size: 19px !important; }
+    #settings-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+    #settings-modal textarea, #settings-modal textarea[class],
+    #settings-modal select, #settings-modal select[class] {
+      background-color: #f1f5f9 !important;
+      border: 2px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      border-radius: 14px !important;
+      font-size: 16px !important;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #settings-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):hover,
+    #settings-modal textarea:hover,
+    #settings-modal select:hover { border-color: #94a3b8 !important; }
+    #settings-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,
+    #settings-modal textarea:focus,
+    #settings-modal select:focus {
+      background-color: #ffffff !important;
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18) !important;
+      outline: none !important;
+    }
+    #settings-modal ::placeholder { color: #94a3b8 !important; font-weight: 600; }
+    #settings-modal input[type=checkbox], #settings-modal input[type=radio] { width: 20px; height: 20px; }
+    #settings-modal input[type=range] { accent-color: #f59e0b; height: 28px; }
+
     /* ===== 학생 체크용 태블릿 화면 (할 일 + 학생·모둠 현황만 크게) ===== */
     #check-view {
       position: fixed; inset: 0; z-index: 96;
@@ -514,26 +546,8 @@
             <span>🔔 차임벨 소리 선택</span>
             <span id="cur-chime-badge" class="text-amber-600 font-bold">학교 기본음</span>
           </div>
-          <button type="button" onclick="selectChimeType('school')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
-            <span>🏫 학교 표준 차임벨 (4음)</span>
-            <i class="fa-solid fa-play text-[10px] text-amber-500"></i>
-          </button>
-          <button type="button" onclick="selectChimeType('dingdong')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
-            <span>🛎️ 맑은 딩동 (2음 고음)</span>
-            <i class="fa-solid fa-play text-[10px] text-amber-500"></i>
-          </button>
-          <button type="button" onclick="selectChimeType('harmony')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
-            <span>🎶 3단 화음 하모니</span>
-            <i class="fa-solid fa-play text-[10px] text-amber-500"></i>
-          </button>
-          <button type="button" onclick="selectChimeType('crystal')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
-            <span>✨ 영롱한 크리스탈 벨</span>
-            <i class="fa-solid fa-play text-[10px] text-amber-500"></i>
-          </button>
-          <button type="button" onclick="selectChimeType('xylophone')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
-            <span>🎵 경쾌한 실로폰 또롱</span>
-            <i class="fa-solid fa-play text-[10px] text-amber-500"></i>
-          </button>
+          <div id="top-chime-list" class="space-y-1 max-h-[60vh] overflow-y-auto"></div>
+          <button type="button" onclick="document.getElementById('chime-select-menu')?.classList.add('hidden'); openClassSettingsModal('sound');" class="w-full p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] transition">🔊 소리 크기 · 내 벨소리 올리기</button>
         </div>
       </div>
 
@@ -937,7 +951,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-13</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-14</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -1221,9 +1235,30 @@
         <!-- 탭: 차임벨 소리 -->
         <div id="tab-pane-sound" class="space-y-4 hidden">
           <div>
+            <label class="text-xs font-black text-slate-700 block mb-1">🔊 차임벨 · 타이머 소리 크기</label>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <span class="text-xs font-black text-amber-800">작게</span>
+              <input type="range" id="cfg-chime-volume" min="40" max="250" step="10" oninput="previewChimeVolume(this.value)" onchange="setChimeVolume(this.value)" class="flex-1">
+              <span class="text-xs font-black text-amber-800">크게</span>
+              <span id="cfg-chime-volume-label" class="w-16 text-right text-sm font-black text-amber-900">100%</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">컴퓨터·TV 자체 소리도 함께 키워 주세요. 너무 크게 하면 소리가 찢어질 수 있어요.</p>
+          </div>
+          <div>
             <label class="text-xs font-black text-slate-700 block mb-1">집중 차임벨 소리 종류 선택</label>
             <p class="text-[11px] text-slate-400 mb-3">선택하면 바로 모든 화면에 반영됩니다.</p>
             <div id="cfg-chime-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <div class="p-4 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 space-y-2">
+            <label class="text-xs font-black text-indigo-900 block">🎧 내 벨소리 올리기 (.mp3 · .wav · .m4a)</label>
+            <p class="text-[11px] text-indigo-800/80 leading-relaxed">
+              가진 소리 파일을 차임벨로 쓸 수 있어요. 파일은 용량이 커서 <b>올린 기기에만</b> 저장돼요. 소리가 나는 <b>전자칠판·TV에 연결된 컴퓨터</b>에서 올려 주세요.<br>
+              💡 윈도우 기본 알림 소리: 파일 고르는 창 위쪽 주소 칸에 <b>C:\Windows\Media</b> 를 입력하고 Enter → <b>Alarm01~10</b>, <b>Ring01~10</b>, <b>Windows Notify</b> 등을 골라요.
+            </p>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer shadow">
+              <input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" onchange="handleChimeUpload(event)" style="display:none">
+              📂 소리 파일 고르기
+            </label>
           </div>
         </div>
 
@@ -1564,7 +1599,12 @@
       { id: 'dingdong', name: '🛎️ 맑은 딩동', short: '맑은 딩동', desc: '시원하고 또렷한 2음 고음 알림' },
       { id: 'harmony', name: '🎶 3단 화음 하모니', short: '3단 화음', desc: '부드럽게 울려 퍼지는 도-미-솔 화음' },
       { id: 'crystal', name: '✨ 영롱한 크리스탈 벨', short: '크리스탈 벨', desc: '반짝이듯 올라가는 5음 아르페지오' },
-      { id: 'xylophone', name: '🎵 경쾌한 실로폰 또롱', short: '실로폰 또롱', desc: '통통 튀는 밝고 활기찬 실로폰 소리' }
+      { id: 'xylophone', name: '🎵 경쾌한 실로폰 또롱', short: '실로폰 또롱', desc: '통통 튀는 밝고 활기찬 실로폰 소리' },
+      { id: 'westminster', name: '⛪ 웨스트민스터 종소리', short: '웨스트민스터', desc: '딩-동-댕-동, 학교 종 원래 멜로디 8음' },
+      { id: 'bigbell', name: '🔔 크고 또렷한 종', short: '큰 종', desc: '울림이 길고 멀리까지 들리는 큰 종소리' },
+      { id: 'marimba', name: '🪵 따뜻한 마림바', short: '마림바', desc: '나무를 두드리는 듯 부드럽고 포근한 소리' },
+      { id: 'magic', name: '🪄 마법 반짝이', short: '마법 반짝이', desc: '반짝반짝 빠르게 올라가는 높은 소리' },
+      { id: 'alert', name: '📣 시끄러울 때 삐삐', short: '삐삐 알림', desc: '교실이 시끄러울 때도 잘 들리는 짧은 3번 삐삐' }
     ];
 
     function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -1612,6 +1652,8 @@
         checkFontFamily: '',   // 학생 체크용 화면 글씨체 ('' = 칠판과 같게)
         customFontName: '',
         chimeSoundType: 'school',
+        chimeVolume: 100,       // 소리 크기 % (40~250)
+        customChimes: [],       // 올린 소리 파일 목록 [{id, name}] (파일 자체는 올린 기기에만)
         notice: { title: '', body: '', timestamp: '' },
         noticePresets: [],
         weeklyTimetable: { mon: emptyDayTimetable(), tue: emptyDayTimetable(), wed: emptyDayTimetable(), thu: emptyDayTimetable(), fri: emptyDayTimetable() },
@@ -2186,6 +2228,31 @@
       document.addEventListener(evt, () => { initAudioContext(); setTimeout(updateAudioHint, 200); }, true);
     });
 
+    // 모든 소리가 지나가는 길: 크기 조절(볼륨) → 압축기(크게 해도 찢어지지 않게) → 스피커
+    let masterGain = null;
+    function getMasterOut() {
+      if (!audioCtx) return null;
+      if (!masterGain) {
+        masterGain = audioCtx.createGain();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 10;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.25;
+        masterGain.connect(comp);
+        comp.connect(audioCtx.destination);
+      }
+      masterGain.gain.value = chimeVolumeFactor();
+      return masterGain;
+    }
+    // 예전보다 기본 1.8배 크게. 설정의 소리 크기(%)를 곱함
+    let chimeVolumePreview = null;
+    function chimeVolumeFactor() {
+      const pct = chimeVolumePreview != null ? chimeVolumePreview : (Number(appState.chimeVolume) || 100);
+      return 1.8 * Math.max(0.4, Math.min(2.5, pct / 100));
+    }
+
     function playSingleTone(freq, startTime, duration, waveType = 'sine', volume = 0.35) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -2196,9 +2263,130 @@
       gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(getMasterOut() || audioCtx.destination);
       osc.start(startTime);
       osc.stop(startTime + duration + 0.05);
+    }
+    // 종소리: 기본음 + 배음을 겹쳐 진짜 종처럼
+    function playBellTone(freq, startTime, duration, volume = 0.35) {
+      playSingleTone(freq, startTime, duration, 'sine', volume);
+      playSingleTone(freq * 2.0, startTime, duration * 0.6, 'sine', volume * 0.35);
+      playSingleTone(freq * 3.01, startTime, duration * 0.35, 'sine', volume * 0.18);
+    }
+
+    // ----- 올린 소리 파일 (이 기기의 IndexedDB에만 저장) -----
+    const SOUND_DB = 'ClassroomSoundDB';
+    const SOUND_STORE = 'sounds';
+    const localSoundIds = new Set();
+    const decodedSounds = {};
+    function openSoundDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(SOUND_DB, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(SOUND_STORE)) db.createObjectStore(SOUND_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function soundDB(mode, fn) {
+      const db = await openSoundDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(SOUND_STORE, mode);
+        const req = fn(tx.objectStore(SOUND_STORE));
+        tx.oncomplete = () => resolve(req && req.result);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function initLocalSounds() {
+      try {
+        const keys = await soundDB('readonly', s => s.getAllKeys());
+        (keys || []).forEach(k => localSoundIds.add(String(k)));
+        renderChimeLists();
+        updateChimeUI();
+      } catch (e) {}
+    }
+    async function playCustomSound(id) {
+      if (!audioCtx) return false;
+      let buf = decodedSounds[id];
+      if (!buf) {
+        const rec = await soundDB('readonly', s => s.get(id)).catch(() => null);
+        if (!rec || !rec.data) return false;
+        buf = await audioCtx.decodeAudioData(rec.data.slice(0));
+        decodedSounds[id] = buf;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(getMasterOut() || audioCtx.destination);
+      src.start();
+      return true;
+    }
+    async function handleChimeUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { showToast('10MB 이하의 소리 파일만 올릴 수 있어요.'); return; }
+      if ((appState.customChimes || []).length >= 20) { showToast('내 벨소리는 20개까지예요. 안 쓰는 것을 지워 주세요.'); return; }
+      initAudioContext();
+      let data, decoded = null;
+      try {
+        data = await file.arrayBuffer();
+        if (audioCtx) decoded = await audioCtx.decodeAudioData(data.slice(0));   // 재생되는 파일인지 미리 확인
+      } catch (e) {
+        console.warn(e);
+        showToast('이 파일은 재생할 수 없어요. mp3나 wav 파일을 골라 주세요.');
+        return;
+      }
+      const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const name = file.name.replace(/\.[^/.]+$/, '').slice(0, 30) || '내 벨소리';
+      let saved = true;
+      try { await soundDB('readwrite', s => s.put({ id, name, data })); } catch (e) { saved = false; }
+      if (decoded) decodedSounds[id] = decoded;
+      localSoundIds.add(id);
+      appState.customChimes = [...(appState.customChimes || []), { id, name }];
+      renderChimeLists();
+      selectChimeType('custom:' + id);
+      showToast(saved
+        ? `'${name}' 소리를 차임벨로 정했어요! 🎧`
+        : `'${name}' 소리를 정했어요. 이 브라우저는 파일을 저장하지 못해 새로고침하면 다시 올려야 해요.`, 4500);
+    }
+    async function removeCustomChime(id) {
+      const item = (appState.customChimes || []).find(c => c.id === id);
+      if (!item || !confirm(`'${item.name}' 벨소리를 지울까요?`)) return;
+      appState.customChimes = appState.customChimes.filter(c => c.id !== id);
+      if (appState.chimeSoundType === 'custom:' + id) appState.chimeSoundType = 'school';
+      try { await soundDB('readwrite', s => s.delete(id)); } catch (e) {}
+      localSoundIds.delete(id);
+      delete decodedSounds[id];
+      saveStateToServer();
+      renderChimeLists();
+      updateChimeUI();
+      showToast('벨소리를 지웠어요.');
+    }
+    // 기본 소리 + 올린 소리를 한 목록으로
+    function getAllChimes() {
+      const customs = (appState.customChimes || []).map(c => ({
+        id: 'custom:' + c.id,
+        cid: c.id,
+        name: '🎧 ' + c.name,
+        short: c.name,
+        desc: localSoundIds.has(c.id) ? '내가 올린 소리 파일' : '이 기기엔 파일이 없어 학교 기본음으로 울려요',
+        custom: true
+      }));
+      return CHIME_TYPES.concat(customs);
+    }
+    function previewChimeVolume(v) {
+      chimeVolumePreview = Number(v);
+      const label = document.getElementById('cfg-chime-volume-label');
+      if (label) label.innerText = `${v}%`;
+    }
+    function setChimeVolume(v) {
+      appState.chimeVolume = Math.max(40, Math.min(250, Number(v) || 100));
+      chimeVolumePreview = null;
+      saveStateToServer();
+      updateChimeUI();
+      playChimeSound(undefined, false);   // 바뀐 크기로 미리듣기
     }
 
     // 이 기기에서만 소리 + 화면 표시
@@ -2208,9 +2396,31 @@
       try {
         initAudioContext();
         if (audioCtx) {
-          const type = soundType || appState.chimeSoundType || 'school';
+          let type = soundType || appState.chimeSoundType || 'school';
           const now = audioCtx.currentTime;
-          if (type === 'dingdong') {
+          if (type.startsWith('custom:')) {
+            const id = type.slice(7);
+            if (localSoundIds.has(id)) {
+              playCustomSound(id).then(ok => { if (!ok) playChimeSound('school', false); }).catch(() => playChimeSound('school', false));
+              type = '';
+            } else {
+              type = 'school';   // 이 기기에 파일이 없으면 학교 기본음
+            }
+          }
+          if (!type) {
+            // 올린 소리 파일 재생 중
+          } else if (type === 'westminster') {
+            [329.63, 261.63, 293.66, 196.00, 196.00, 293.66, 329.63, 261.63].forEach((f, i) => playBellTone(f, now + i * 0.55 + (i >= 4 ? 0.35 : 0), 1.4, 0.32));
+          } else if (type === 'bigbell') {
+            [0, 1.3].forEach(t => { playBellTone(392.00, now + t, 2.4, 0.42); playBellTone(196.00, now + t, 2.6, 0.3); });
+          } else if (type === 'marimba') {
+            [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playSingleTone(f, now + i * 0.16, 0.45, 'triangle', 0.4));
+          } else if (type === 'magic') {
+            [1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00, 2349.32, 2637.02].forEach((f, i) => playSingleTone(f, now + i * 0.07, 0.6, 'sine', 0.26));
+            playBellTone(1567.98, now + 0.65, 1.2, 0.3);
+          } else if (type === 'alert') {
+            [0, 0.32, 0.64].forEach(t => playSingleTone(1318.51, now + t, 0.2, 'square', 0.22));
+          } else if (type === 'dingdong') {
             playSingleTone(1046.50, now, 0.45, 'sine', 0.4);
             playSingleTone(783.99, now + 0.35, 0.85, 'sine', 0.45);
           } else if (type === 'harmony') {
@@ -2291,27 +2501,40 @@
     }
 
     function renderChimeLists() {
+      const all = getAllChimes();
       const cfgList = document.getElementById('cfg-chime-list');
       if (cfgList) {
-        cfgList.innerHTML = CHIME_TYPES.map(c => `
-          <label class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-amber-50/70 cursor-pointer transition">
-            <div class="flex items-center gap-2.5">
-              <input type="radio" name="cfg-chime-sound" value="${c.id}" class="w-4 h-4 text-amber-600" onchange="selectChimeType(this.value)">
-              <div>
-                <div class="text-xs font-black text-slate-800">${c.name}</div>
-                <div class="text-[10px] text-slate-400 font-bold">${c.desc}</div>
+        cfgList.innerHTML = all.map(c => `
+          <label class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-amber-50/70 cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="radio" name="cfg-chime-sound" value="${c.id}" class="w-4 h-4 text-amber-600 flex-shrink-0" onchange="selectChimeType(this.value)">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-800 truncate">${escapeHtml(c.name)}</div>
+                <div class="text-[10px] text-slate-400 font-bold">${escapeHtml(c.desc)}</div>
               </div>
             </div>
-            <button type="button" onclick="event.preventDefault(); playChimeSound('${c.id}')" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-900 text-[10px] font-bold">미리듣기</button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="event.preventDefault(); playChimeSound('${c.id}', false)" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-900 text-[10px] font-bold">미리듣기</button>
+              ${c.custom ? `<button type="button" onclick="event.preventDefault(); removeCustomChime('${c.cid}')" title="이 벨소리 지우기" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 rounded-lg text-rose-600 text-[10px] font-bold">지우기</button>` : ''}
+            </div>
           </label>
+        `).join('');
+      }
+      const topList = document.getElementById('top-chime-list');
+      if (topList) {
+        topList.innerHTML = all.map(c => `
+          <button type="button" onclick="selectChimeType('${c.id}')" id="top-chime-btn-${c.id}" class="w-full flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-amber-50 text-slate-700 font-bold transition text-left">
+            <span class="truncate">${escapeHtml(c.name)}</span>
+            <i class="fa-solid fa-play text-[10px] text-amber-500 flex-shrink-0"></i>
+          </button>
         `).join('');
       }
       const rmList = document.getElementById('rm-chime-list');
       if (rmList) {
-        rmList.innerHTML = CHIME_TYPES.map(c => `
+        rmList.innerHTML = all.map(c => `
           <button onclick="selectChimeType('${c.id}')" id="rm-chime-btn-${c.id}" class="w-full p-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs font-black text-white flex items-center justify-between">
-            <span>${c.name}</span>
-            <span class="text-[10px] text-amber-400">${c.short}</span>
+            <span>${escapeHtml(c.name)}</span>
+            <span class="text-[10px] text-amber-400">${escapeHtml(c.short)}</span>
           </button>
         `).join('');
       }
@@ -2319,11 +2542,21 @@
 
     function updateChimeUI() {
       const type = appState.chimeSoundType || 'school';
-      const cur = CHIME_TYPES.find(c => c.id === type) || CHIME_TYPES[0];
+      const all = getAllChimes();
+      const cur = all.find(c => c.id === type) || all[0];
       const badge = document.getElementById('cur-chime-badge');
       if (badge) badge.innerText = cur.short;
+      const vol = Number(appState.chimeVolume) || 100;
+      const volInput = document.getElementById('cfg-chime-volume');
+      if (volInput && document.activeElement !== volInput) volInput.value = vol;
+      const volLabel = document.getElementById('cfg-chime-volume-label');
+      if (volLabel && chimeVolumePreview == null) volLabel.innerText = `${vol}%`;
       document.getElementsByName('cfg-chime-sound').forEach(r => { r.checked = (r.value === type); });
-      CHIME_TYPES.forEach(c => {
+      all.forEach(c => {
+        const tb = document.getElementById(`top-chime-btn-${c.id}`);
+        if (tb) tb.classList.toggle('bg-amber-100', c.id === type);
+      });
+      all.forEach(c => {
         const btn = document.getElementById(`rm-chime-btn-${c.id}`);
         if (!btn) return;
         btn.className = (c.id === type)
@@ -2948,6 +3181,7 @@
       applyThemeEngine();
       renderTeacherDeskThemeGrid();
       updateWidgetVisibilityUI();
+      renderChimeLists();
       updateChimeUI();
       renderTimetableList();
       renderNotice();
@@ -4164,7 +4398,7 @@
     function resetAllSettingsToDefault() {
       if (!confirm('테마, 시간표, 시정표, 알림, 할 일, 반장·학생 명단을 모두 기본값으로 되돌릴까요?\n(모든 화면에 반영되며 되돌릴 수 없습니다)')) return;
       const def = createDefaultState();
-      ['themeId', 'canvasPattern', 'customCanvasBg', 'weeklyBellSchedule', 'chimeSoundType', 'weeklyTimetable', 'notice',
+      ['themeId', 'canvasPattern', 'customCanvasBg', 'weeklyBellSchedule', 'chimeSoundType', 'chimeVolume', 'weeklyTimetable', 'notice',
        'memos', 'leaders', 'leaderOffset', 'groupTaskTitle', 'groupCount', 'groupStatus', 'studentTaskTitle', 'studentListRaw', 'studentStatus', 'activeMemoId', 'taskStatus', 'studentGroups']
         .forEach(k => { appState[k] = def[k]; });
       saveStateToServer();
@@ -5161,6 +5395,7 @@
       renderChimeLists();
       decideInitialViewMode();
       initSavedCustomFont();
+      initLocalSounds();
       updateCodeVersionUI();
       startApp();
       setInterval(updateLiveClockAndPeriod, 1000);
