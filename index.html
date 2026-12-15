@@ -864,8 +864,12 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <h3 class="text-lg font-black text-slate-800">핸드폰 카메라로 스캔하세요</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-3">처음 한 번만 비밀번호로 로그인하면 이후에는 바로 열립니다.</p>
+      <div class="flex gap-1 p-1 mb-3 rounded-2xl bg-slate-100">
+        <button type="button" id="qr-tab-remote" onclick="showPairingQR('remote')">📱 선생님 폰 리모컨</button>
+        <button type="button" id="qr-tab-check" onclick="showPairingQR('check')">🧒 학생 체크용 태블릿</button>
+      </div>
+      <h3 id="qr-head" class="text-lg font-black text-slate-800">핸드폰 카메라로 스캔하세요</h3>
+      <p id="qr-desc" class="text-xs text-slate-500 mt-1 mb-3">처음 한 번만 비밀번호로 로그인하면 이후에는 바로 열립니다.</p>
 
       <div class="bg-slate-50 p-4 rounded-2xl inline-block border border-slate-200 mb-3 shadow-inner">
         <div id="qrcode-container" class="flex justify-center"></div>
@@ -875,7 +879,7 @@
         지금은 로컬 모드라 다른 기기와 동기화되지 않습니다. Apps Script 웹앱으로 배포한 주소에서 열어 주세요.
       </p>
 
-      <div class="flex flex-col gap-2">
+      <div id="qr-remote-actions" class="flex flex-col gap-2">
         <div class="flex gap-2">
           <button onclick="copyRemoteUrl()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-black text-xs transition flex items-center justify-center gap-1">
             <i class="fa-regular fa-copy"></i>
@@ -894,17 +898,13 @@
           <i class="fa-solid fa-mobile-screen"></i>
           <span>지금 화면에서 모바일 리모컨 실행하기</span>
         </button>
-        <div class="pt-2 mt-1 border-t border-slate-200 space-y-2">
-          <p class="text-[11px] font-black text-slate-500 text-left">🧒 교실 공용 태블릿 (아이들이 직접 체크)</p>
-          <button onclick="useThisDeviceAsCheckView()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow">
-            <i class="fa-solid fa-tablet-screen-button"></i>
-            <span>이 기기를 학생 체크용 화면으로 바꾸기</span>
-          </button>
-          <button onclick="copyCheckUrl()" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 font-black text-xs transition flex items-center justify-center gap-1.5 border border-amber-200">
-            <i class="fa-solid fa-link"></i>
-            <span>학생 체크용 링크 복사 (할 일 + 학생 현황만 크게)</span>
-          </button>
-        </div>
+      </div>
+      <div id="qr-check-actions" class="hidden flex flex-col gap-2">
+        <p class="text-[11px] font-bold text-slate-500 leading-relaxed">태블릿에서 열고 로그인한 뒤 <b>홈 화면에 추가</b>해 두면 다음부터 바로 열려요.<br>나갈 때는 태블릿 오른쪽 위 ⚙️를 2초 꾹 눌러요.</p>
+        <button onclick="useThisDeviceAsCheckView()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-tablet-screen-button"></i>
+          <span>지금 이 기기를 학생 체크용 화면으로 바꾸기</span>
+        </button>
       </div>
     </div>
   </div>
@@ -919,7 +919,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-10</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-11</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -4643,15 +4643,32 @@
     function getRemoteAccessUrl() { return `${getAppBaseUrl()}?mode=remote`; }
     function getBoardAccessUrl() { return `${getAppBaseUrl()}?mode=board`; }
 
-    function showPairingQR() {
+    // kind: 'remote' = 선생님 폰 리모컨 QR / 'check' = 교실 공용 태블릿(학생 체크용) QR
+    function getCheckAccessUrl() { return `${getAppBaseUrl()}?mode=check`; }
+    function showPairingQR(kind) {
       const modal = document.getElementById('qr-modal');
       const qrContainer = document.getElementById('qrcode-container');
       if (!modal || !qrContainer) return;
+      const isCheck = kind === 'check';
+      const tabOn = 'flex-1 py-2 rounded-xl text-xs font-black transition bg-white shadow text-slate-900';
+      const tabOff = 'flex-1 py-2 rounded-xl text-xs font-bold transition text-slate-500';
+      const tRemote = document.getElementById('qr-tab-remote');
+      const tCheck = document.getElementById('qr-tab-check');
+      if (tRemote) tRemote.className = isCheck ? tabOff : tabOn;
+      if (tCheck) tCheck.className = isCheck ? tabOn : tabOff;
+      const head = document.getElementById('qr-head');
+      const desc = document.getElementById('qr-desc');
+      if (head) head.innerText = isCheck ? '교실 태블릿 카메라로 스캔하세요' : '핸드폰 카메라로 스캔하세요';
+      if (desc) desc.innerText = isCheck
+        ? '할 일과 학생 현황만 크게 보이는 학생 체크용 화면이 열려요. 처음 한 번만 로그인하면 돼요.'
+        : '처음 한 번만 비밀번호로 로그인하면 이후에는 바로 열립니다.';
+      document.getElementById('qr-remote-actions')?.classList.toggle('hidden', isCheck);
+      document.getElementById('qr-check-actions')?.classList.toggle('hidden', !isCheck);
       qrContainer.innerHTML = '';
       try {
         if (typeof QRCode !== 'undefined') {
           new QRCode(qrContainer, {
-            text: getRemoteAccessUrl(),
+            text: isCheck ? getCheckAccessUrl() : getRemoteAccessUrl(),
             width: 175,
             height: 175,
             colorDark: '#1e1b4b',
@@ -4687,7 +4704,6 @@
 
     function copyRemoteUrl() { copyText(getRemoteAccessUrl(), '🔗 스마트폰 리모컨 링크가 복사되었습니다!'); }
     function copyBoardUrl() { copyText(getBoardAccessUrl(), '🔗 전자칠판용 링크가 복사되었습니다!'); }
-    function copyCheckUrl() { copyText(`${getAppBaseUrl()}?mode=check`, '🔗 학생 체크용 링크가 복사되었습니다! 태블릿에서 열어 주세요.'); }
     function openRemoteDirectly() { window.open(getRemoteAccessUrl(), '_blank'); }
 
     function switchRemoteTab(tab) {
