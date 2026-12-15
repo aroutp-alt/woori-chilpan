@@ -269,6 +269,83 @@
     #mobile-remote-view.hidden {
       display: none !important;
     }
+
+    /* ===== 학생 체크용 태블릿 화면 (할 일 + 학생·모둠 현황만 크게) ===== */
+    #check-view {
+      position: fixed; inset: 0; z-index: 96;
+      background: var(--canvas-bg); color: var(--text-main);
+      display: flex; flex-direction: column;
+      padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+      gap: 10px; overflow: hidden;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #check-view.hidden { display: none !important; }
+    .ck-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .ck-clock { font-weight: 900; font-size: 26px; letter-spacing: -0.5px; color: var(--text-main); min-width: 64px; }
+    .ck-title {
+      flex: 1; min-width: 0; padding: 10px 18px; border-radius: 18px; border: 3px solid;
+      font-weight: 900; font-size: clamp(22px, 3.2vw, 38px); line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ck-progress {
+      flex-shrink: 0; padding: 10px 16px; border-radius: 999px; font-weight: 900; font-size: 20px;
+      background: var(--card-bg); border: 2px solid var(--card-border); color: var(--text-main);
+    }
+    .ck-progress.all-done { background: var(--done-main); border-color: var(--done-main); color: #fff; }
+    .ck-exit {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px; border: none;
+      background: transparent; color: var(--text-sub); font-size: 18px; opacity: 0.5; position: relative;
+    }
+    .ck-exit.pressing { opacity: 1; background: var(--card-bg); box-shadow: 0 0 0 3px var(--done-main); }
+    .ck-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(190px, 23%) 1fr; gap: 12px; }
+    .ck-tasks {
+      min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 10px; border-radius: 20px; background: var(--card-bg); border: 2px solid var(--card-border);
+    }
+    .ck-sec { font-weight: 900; font-size: 15px; color: var(--text-sub); padding: 2px 4px; flex-shrink: 0; }
+    .ck-task {
+      flex-shrink: 0; text-align: left; padding: 14px 14px; border-radius: 16px; border: 2px solid;
+      font-weight: 900; font-size: clamp(17px, 1.9vw, 24px); line-height: 1.25; word-break: keep-all;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ck-task:active { transform: scale(0.97); }
+    .ck-task.active { outline: 4px solid #6366f1; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(99,102,241,0.18); }
+    .ck-task.done { opacity: 0.55; text-decoration: line-through; }
+    .ck-task-hint { font-size: 12px; font-weight: 800; color: var(--text-sub); padding: 0 4px; flex-shrink: 0; }
+    .ck-main { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .ck-groups { flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .ck-group {
+      flex: 1 0 auto; min-width: 96px; padding: 8px 12px; border-radius: 14px; text-align: center;
+      background: var(--card-bg); border: 2px dashed #fcd34d; color: var(--text-main);
+    }
+    .ck-group b { display: block; font-size: 16px; font-weight: 900; }
+    .ck-group span { display: block; font-size: 13px; font-weight: 800; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .ck-group.is-done { border: 2px solid var(--done-main); background: var(--done-bg); color: var(--done-text); }
+    .ck-group.is-done span { opacity: 1; }
+    .ck-students { flex: 1; min-height: 0; display: grid; gap: 10px; align-content: stretch; }
+    .ck-st {
+      position: relative; min-width: 0; min-height: 0; border-radius: 18px; border: 3px dashed var(--card-border);
+      background: var(--card-bg); color: var(--text-main);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: transform 0.12s ease; user-select: none; touch-action: manipulation; overflow: hidden;
+    }
+    .ck-st:active { transform: scale(0.95); }
+    .ck-st .n { font-weight: 800; color: var(--text-sub); line-height: 1; }
+    .ck-st .nm { font-weight: 900; line-height: 1.1; white-space: nowrap; }
+    .ck-st .s { font-weight: 900; line-height: 1; color: #d97706; }
+    .ck-st.is-done { border: 3px solid var(--done-main); background: var(--done-bg); }
+    .ck-st.is-done .n { color: var(--done-text); }
+    .ck-st.is-done .s { color: #fff; background: var(--done-main); padding: 0.25em 0.7em; border-radius: 999px; }
+    .ck-empty { grid-column: 1 / -1; align-self: center; text-align: center; font-weight: 800; color: var(--text-sub); font-size: 18px; }
+    /* 세로로 세운 태블릿: 할 일 목록을 위쪽 가로 줄로 */
+    @media (orientation: portrait), (max-width: 760px) {
+      .ck-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .ck-tasks { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 8px; }
+      .ck-sec, .ck-task-hint { display: none; }
+      .ck-task { max-width: 46vw; padding: 10px 14px; }
+      .ck-clock { display: none; }
+    }
   </style>
 </head>
 
@@ -817,6 +894,17 @@
           <i class="fa-solid fa-mobile-screen"></i>
           <span>지금 화면에서 모바일 리모컨 실행하기</span>
         </button>
+        <div class="pt-2 mt-1 border-t border-slate-200 space-y-2">
+          <p class="text-[11px] font-black text-slate-500 text-left">🧒 교실 공용 태블릿 (아이들이 직접 체크)</p>
+          <button onclick="useThisDeviceAsCheckView()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-tablet-screen-button"></i>
+            <span>이 기기를 학생 체크용 화면으로 바꾸기</span>
+          </button>
+          <button onclick="copyCheckUrl()" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 font-black text-xs transition flex items-center justify-center gap-1.5 border border-amber-200">
+            <i class="fa-solid fa-link"></i>
+            <span>학생 체크용 링크 복사 (할 일 + 학생 현황만 크게)</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -831,7 +919,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-9</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-10</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -1390,7 +1478,30 @@
     </div>
   </div>
 
-  <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[210] bg-slate-900/90 text-white px-5 py-2.5 rounded-full text-xs font-black shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
+  <!-- [7] 학생 체크용 태블릿 화면: 할 일 목록 + 학생·모둠 현황만 크게 (교실 공용 태블릿용) -->
+  <div id="check-view" class="hidden">
+    <div class="ck-head">
+      <div id="ck-clock" class="ck-clock">--:--</div>
+      <div id="ck-title" class="ck-title">할 일</div>
+      <div id="ck-progress" class="ck-progress">0/0명</div>
+      <button id="ck-exit" type="button" class="ck-exit" title="선생님: 2초 동안 꾹 누르면 칠판 화면으로 돌아가요" aria-label="선생님 화면으로 돌아가기">
+        ⚙️
+      </button>
+    </div>
+    <div class="ck-body">
+      <div class="ck-tasks">
+        <div class="ck-sec">📝 할 일</div>
+        <div id="ck-task-list" style="display: contents;"></div>
+        <div class="ck-task-hint">할 일을 누르면 그 할 일로 바뀌어요</div>
+      </div>
+      <div class="ck-main">
+        <div id="ck-groups" class="ck-groups"></div>
+        <div id="ck-students" class="ck-students"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg"class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[210] bg-slate-900/90 text-white px-5 py-2.5 rounded-full text-xs font-black shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
     알림
   </div>
 
@@ -1643,7 +1754,7 @@
       try {
         if (!HAS_SERVER || !google.script.history) return;
         const params = {};
-        const mode = isRemoteView() ? 'remote' : (SERVER_CONFIG.mode === 'board' ? 'board' : '');
+        const mode = isCheckView() ? 'check' : (isRemoteView() ? 'remote' : (SERVER_CONFIG.mode === 'board' ? 'board' : ''));
         if (mode) params.mode = mode;
         if (token) params.k = token;
         google.script.history.replace(null, params, '');
@@ -2057,6 +2168,7 @@
     // 이 기기에서만 소리 + 화면 표시
     // showNotice=false: 소리만 내고 공지 팝업은 띄우지 않음 (타이머 종료 때)
     function playChimeSound(soundType, showNotice = true) {
+      if (isCheckView()) return;   // 학생 체크용 태블릿은 소리·공지 팝업 없음 (TV가 울림)
       try {
         initAudioContext();
         if (audioCtx) {
@@ -2106,6 +2218,7 @@
     }
 
     function playTimerEndSound() {
+      if (isCheckView()) return;
       try {
         initAudioContext();
         if (!audioCtx) return;
@@ -2808,6 +2921,7 @@
       loadWidgetPositions();
       applyAllFontScales();
       if (isRemoteView()) syncRemoteInputs();
+      renderCheckView();
     }
 
     // =====================================================================
@@ -3421,6 +3535,7 @@
       saveStateToServer();
       renderMemos();
       if (isRemoteView()) renderRemoteMemos();
+      renderCheckView();
       showToast(memo.done ? '할 일을 완료했습니다. ✅' : '할 일을 다시 진행 중으로 되돌렸습니다.');
     }
 
@@ -3434,6 +3549,7 @@
     function renderTaskLinkedWidgets() {
       renderGroupWidget();
       renderStudentWidget();
+      renderCheckView();
       if (isRemoteView()) {
         renderRemoteMemos();
         syncRemoteTaskTitleInputs();
@@ -4279,29 +4395,246 @@
       return !document.getElementById('mobile-remote-view')?.classList.contains('hidden');
     }
 
+    function isCheckView() {
+      return !document.getElementById('check-view')?.classList.contains('hidden');
+    }
+
+    // 이 기기를 '학생 체크용'으로 쓰는지 (기기에만 기억. 주소의 ?mode=check 로도 정할 수 있음)
+    const VIEW_PREF_KEY = 'woori_view_mode';
+    function getDeviceViewPref() {
+      try { return localStorage.getItem(VIEW_PREF_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setDeviceViewPref(v) {
+      try { if (v) localStorage.setItem(VIEW_PREF_KEY, v); else localStorage.removeItem(VIEW_PREF_KEY); } catch (e) {}
+    }
+
     // 처음 열 때 한 번만 결정 (창 크기를 바꿔도 화면이 저절로 바뀌지 않음)
     function decideInitialViewMode() {
       let mode = SERVER_CONFIG.mode || '';
       if (!mode) {
         try { mode = new URLSearchParams(window.location.search).get('mode') || ''; } catch (e) {}
       }
+      if (mode !== 'board' && mode !== 'remote' && (mode === 'check' || getDeviceViewPref() === 'check')) {
+        switchViewMode('check');
+        return;
+      }
       const isPhone = window.innerWidth <= 768 && /Android|iPhone|iPod/i.test(navigator.userAgent);
       switchViewMode(mode === 'remote' || (mode !== 'board' && isPhone) ? 'remote' : 'board');
+      // 코드 파일(Code.gs)은 mode=check를 넘겨 주지 않으므로, 구글 웹앱 주소의 ?mode=check는 여기서 직접 읽음
+      if (!mode && HAS_SERVER && google.script.url && google.script.url.getLocation) {
+        try {
+          google.script.url.getLocation(loc => {
+            if (loc && loc.parameter && loc.parameter.mode === 'check') {
+              setDeviceViewPref('check');
+              switchViewMode('check');
+            }
+          });
+        } catch (e) {}
+      }
     }
 
     function switchViewMode(mode) {
       const mobileView = document.getElementById('mobile-remote-view');
+      const checkView = document.getElementById('check-view');
       const topBarWrapper = document.getElementById('top-floating-bar-wrapper');
+      checkView?.classList.toggle('hidden', mode !== 'check');
       if (mode === 'remote') {
         mobileView?.classList.remove('hidden');
         if (topBarWrapper) topBarWrapper.style.display = 'none';
         syncRemoteInputs();
         updateTimerUI();
+      } else if (mode === 'check') {
+        mobileView?.classList.add('hidden');
+        if (topBarWrapper) topBarWrapper.style.display = 'none';
+        dismissVisualChime();
+        dismissTimerEnd();
+        renderCheckView();
       } else {
         mobileView?.classList.add('hidden');
         if (topBarWrapper) topBarWrapper.style.display = 'flex';
       }
     }
+
+    // ----- 학생 체크용 화면 -----
+    // 이 기기를 학생 체크용으로 바꿈 (선생님이 칠판 화면의 QR 창에서)
+    function useThisDeviceAsCheckView() {
+      closePairingQR();
+      setDeviceViewPref('check');
+      switchViewMode('check');
+      setUrlLoginKey(authToken);
+      showToast('이 기기는 이제 학생 체크용 화면이에요. 오른쪽 위 ⚙를 2초 꾹 누르면 돌아가요.', 4500);
+    }
+
+    function leaveCheckView() {
+      setDeviceViewPref('');
+      switchViewMode('board');
+      setUrlLoginKey(authToken);
+      applyAllStateToUI();
+      showToast('칠판 화면으로 돌아왔어요.');
+    }
+
+    // ⚙ 버튼은 아이들이 실수로 누르지 않게 2초 동안 꾹 눌러야 함
+    (function setupCheckExitButton() {
+      let pressTimer = null;
+      const start = (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('ck-exit');
+        btn?.classList.add('pressing');
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          btn?.classList.remove('pressing');
+          if (confirm('선생님 화면(칠판 화면)으로 바꿀까요?')) leaveCheckView();
+        }, 2000);
+      };
+      const cancel = () => {
+        clearTimeout(pressTimer);
+        document.getElementById('ck-exit')?.classList.remove('pressing');
+      };
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('ck-exit');
+        if (!btn) return;
+        btn.addEventListener('pointerdown', start);
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
+        btn.addEventListener('click', () => { if (!btn.classList.contains('pressing')) showToast('선생님: ⚙를 2초 동안 꾹 눌러 주세요.'); });
+      });
+    })();
+
+    const CHECK_TASK_COLORS = {
+      yellow: ['#fef3c7', '#fcd34d', '#451a03'],
+      emerald: ['#d1fae5', '#6ee7b7', '#022c22'],
+      rose: ['#ffe4e6', '#fda4af', '#4c0519'],
+      blue: ['#e0e7ff', '#a5b4fc', '#1e1b4b']
+    };
+    function paintCheckColor(el, colorKey) {
+      const c = CHECK_TASK_COLORS[colorKey] || CHECK_TASK_COLORS.yellow;
+      el.style.background = c[0];
+      el.style.borderColor = c[1];
+      el.style.color = c[2];
+    }
+
+    function updateCheckClock() {
+      if (!isCheckView()) return;
+      const el = document.getElementById('ck-clock');
+      if (!el) return;
+      const d = new Date();
+      const h = d.getHours() % 12 || 12;
+      el.innerText = `${h}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function renderCheckView() {
+      if (!isCheckView()) return;
+      const memo = getActiveMemo();
+
+      // 제목: 이어진 할 일 이름 (없으면 학생 활동명), 색도 할 일 카드와 같게
+      const titleEl = document.getElementById('ck-title');
+      if (titleEl) {
+        titleEl.innerText = (memo ? memoTitle(memo) : appState.studentTaskTitle) || '오늘의 활동';
+        paintCheckColor(titleEl, memo ? memo.color : 'yellow');
+      }
+
+      // 할 일 목록 (누르면 그 할 일로 현황이 바뀜 — 칠판에도 똑같이 반영)
+      const list = document.getElementById('ck-task-list');
+      if (list) {
+        list.innerHTML = '';
+        const memos = appState.memos || [];
+        if (!memos.length) {
+          const empty = document.createElement('div');
+          empty.className = 'ck-task-hint';
+          empty.style.display = 'block';
+          empty.innerText = '할 일이 아직 없어요';
+          list.appendChild(empty);
+        }
+        memos.forEach(m => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `ck-task${m.id === appState.activeMemoId ? ' active' : ''}${m.done ? ' done' : ''}`;
+          paintCheckColor(b, m.color);
+          b.innerText = memoTitle(m) || '(제목 없음)';
+          b.onclick = () => { if (m.id !== appState.activeMemoId) setActiveTask(m.id, true); };
+          list.appendChild(b);
+        });
+      }
+
+      // 모둠 현황 (보기만: 아이들이 모둠 전체를 한 번에 바꾸지 않도록)
+      const sStatus = curStudentStatus(false);
+      const gStatus = curGroupStatus(false);
+      const groupsEl = document.getElementById('ck-groups');
+      if (groupsEl) {
+        groupsEl.innerHTML = '';
+        const hasGroups = Object.keys(appState.studentGroups || {}).length > 0;
+        groupsEl.style.display = hasGroups ? 'flex' : 'none';
+        if (hasGroups) {
+          for (let i = 1; i <= getGroupCount(); i++) {
+            const key = String(i);
+            const members = getGroupMembers(key);
+            if (!members.length) continue;
+            const done = !!gStatus[key];
+            const left = members.filter(st => !sStatus[String(st.num)]);
+            const chip = document.createElement('div');
+            chip.className = `ck-group${done ? ' is-done' : ''}`;
+            chip.innerHTML = `<b>${i}모둠</b><span>${done ? '완료 🎉' : escapeHtml(left.map(st => givenName(st.name)).join(', '))}</span>`;
+            groupsEl.appendChild(chip);
+          }
+        }
+      }
+
+      // 학생 칸: 화면에 다 들어가도록 칸 수와 글자 크기를 저절로 맞춤
+      const grid = document.getElementById('ck-students');
+      if (!grid) return;
+      const students = parseStudentList(appState.studentListRaw).filter(st => !st.isVacant);
+      grid.innerHTML = '';
+      let doneCount = 0;
+      if (!students.length) {
+        grid.style.gridTemplateColumns = '1fr';
+        grid.style.gridTemplateRows = '1fr';
+        grid.innerHTML = '<div class="ck-empty">선생님: 설정 → 학생명렬에서 명단을 넣어 주세요.</div>';
+      } else {
+        const W = grid.clientWidth || window.innerWidth * 0.7;
+        const H = grid.clientHeight || window.innerHeight * 0.7;
+        const gap = 10;
+        const n = students.length;
+        let best = { cols: 1, rows: n, score: -1, w: 0, h: 0 };
+        for (let cols = 1; cols <= n; cols++) {
+          const rows = Math.ceil(n / cols);
+          const w = (W - gap * (cols - 1)) / cols;
+          const h = (H - gap * (rows - 1)) / rows;
+          if (w <= 0 || h <= 0) continue;
+          const score = Math.min(w, h * 1.5);   // 너무 납작하거나 홀쭉하지 않은, 가장 큰 칸
+          if (score > best.score) best = { cols, rows, score, w, h };
+        }
+        grid.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
+        grid.style.gridTemplateRows = `repeat(${best.rows}, minmax(0, 1fr))`;
+        const longest = Math.max(2, ...students.map(st => st.name.length));
+        const nameSize = Math.max(14, Math.min(best.h * 0.3, (best.w * 0.86) / (longest * 1.02), 64));
+        students.forEach(st => {
+          const key = String(st.num);
+          const done = !!sStatus[key];
+          if (done) doneCount++;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `ck-st${done ? ' is-done' : ''}`;
+          card.innerHTML = `
+            <span class="n" style="font-size:${Math.round(nameSize * 0.48)}px">${st.num}번</span>
+            <span class="nm" style="font-size:${Math.round(nameSize)}px">${escapeHtml(st.name)}</span>
+            <span class="s" style="font-size:${Math.round(nameSize * 0.42)}px">${done ? '완료 🎉' : '활동중'}</span>`;
+          card.onclick = () => toggleStudentStatus(key);
+          grid.appendChild(card);
+        });
+      }
+
+      const prog = document.getElementById('ck-progress');
+      if (prog) {
+        prog.innerText = `${doneCount}/${students.length}명`;
+        prog.classList.toggle('all-done', students.length > 0 && doneCount === students.length);
+      }
+      updateCheckClock();
+    }
+
+    let checkResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(checkResizeTimer);
+      checkResizeTimer = setTimeout(renderCheckView, 150);
+    });
 
     function getAppBaseUrl() {
       if (SERVER_CONFIG.webAppUrl) return SERVER_CONFIG.webAppUrl;
@@ -4354,6 +4687,7 @@
 
     function copyRemoteUrl() { copyText(getRemoteAccessUrl(), '🔗 스마트폰 리모컨 링크가 복사되었습니다!'); }
     function copyBoardUrl() { copyText(getBoardAccessUrl(), '🔗 전자칠판용 링크가 복사되었습니다!'); }
+    function copyCheckUrl() { copyText(`${getAppBaseUrl()}?mode=check`, '🔗 학생 체크용 링크가 복사되었습니다! 태블릿에서 열어 주세요.'); }
     function openRemoteDirectly() { window.open(getRemoteAccessUrl(), '_blank'); }
 
     function switchRemoteTab(tab) {
@@ -4700,6 +5034,7 @@
       startApp();
       setInterval(updateLiveClockAndPeriod, 1000);
       setInterval(tickTimer, 1000);
+      setInterval(updateCheckClock, 1000);
       setTimeout(updateAudioHint, 1500);
     };
   </script>
