@@ -17,7 +17,7 @@
   <!-- Google Web Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Inter:wght@400;600;700;800;900&family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Inter:wght@400;600;700;800;900&family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 
   <!-- QR Code Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -50,6 +50,7 @@
     .font-dohyeon { font-family: 'Do Hyeon', sans-serif !important; }
     .font-gowundodum { font-family: 'Gowun Dodum', sans-serif !important; }
     .font-gowunbatang { font-family: 'Gowun Batang', serif !important; }
+    .font-ibmplex { font-family: 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif !important; }
     .font-gaegu { font-family: 'Gaegu', cursive !important; }
     .font-custom { font-family: 'CustomClassroomFont', 'Noto Sans KR', sans-serif !important; }
 
@@ -281,6 +282,22 @@
       -webkit-tap-highlight-color: transparent;
     }
     #check-view.hidden { display: none !important; }
+    #check-view button { font-family: inherit; }
+    .ck-menu { position: absolute; inset: 0; z-index: 5; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .ck-menu.hidden { display: none; }
+    .ck-menu-box { width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: #fff; color: #0f172a; border-radius: 22px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+    .ck-menu-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .ck-menu-head b { font-size: 20px; font-weight: 900; }
+    .ck-menu-x { width: 38px; height: 38px; border-radius: 999px; border: none; background: #f1f5f9; font-size: 16px; font-weight: 900; color: #475569; }
+    .ck-menu-sec { font-size: 13px; font-weight: 900; color: #64748b; margin: 4px 2px 8px; }
+    .ck-font-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ck-font-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 2px solid #e2e8f0; background: #f8fafc; color: #0f172a; text-align: left; }
+    .ck-font-btn .big { font-size: 22px; font-weight: 900; line-height: 1.2; }
+    .ck-font-btn .lbl { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 700; color: #64748b; }
+    .ck-font-btn.on { border-color: #4f46e5; background: #eef2ff; box-shadow: 0 0 0 3px rgba(79,70,229,0.2); }
+    .ck-font-upload { display: block; margin-top: 8px; padding: 12px; border-radius: 14px; border: 2px dashed #a5b4fc; background: #eef2ff; color: #3730a3; font-size: 14px; font-weight: 900; text-align: center; cursor: pointer; }
+    .ck-font-upload small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #6366f1; }
+    .ck-menu-leave { width: 100%; margin-top: 14px; padding: 12px; border-radius: 14px; border: none; background: #1e293b; color: #fff; font-size: 14px; font-weight: 900; }
     .ck-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .ck-clock { font-weight: 900; font-size: 26px; letter-spacing: -0.5px; color: var(--text-main); min-width: 64px; }
     .ck-title {
@@ -449,6 +466,7 @@
           <option value="font-dohyeon">도현체 (선명한 또박체)</option>
           <option value="font-gowundodum">고운돋움 (부드러운 고딕)</option>
           <option value="font-gowunbatang">고운바탕 (단아한 명조)</option>
+          <option value="font-ibmplex">IBM Plex Sans KR (깔끔한 고딕)</option>
           <option value="font-gaegu">개구체 (자유로운 손글씨)</option>
           <option id="opt-custom-font" value="font-custom" style="display: none;">📂 내 폰트 (업로드됨)</option>
         </select>
@@ -919,7 +937,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-11</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-13</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -1499,6 +1517,23 @@
         <div id="ck-students" class="ck-students"></div>
       </div>
     </div>
+    <!-- 선생님 메뉴 (⚙️ 2초 꾹 누르면 열림) -->
+    <div id="ck-menu" class="ck-menu hidden" onclick="if (event.target === this) closeCheckMenu()">
+      <div class="ck-menu-box">
+        <div class="ck-menu-head">
+          <b>선생님 메뉴</b>
+          <button type="button" class="ck-menu-x" onclick="closeCheckMenu()">✕</button>
+        </div>
+        <div class="ck-menu-sec">학생 체크용 화면 글씨체</div>
+        <div id="ck-font-list" class="ck-font-list"></div>
+        <label class="ck-font-upload">
+          <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="handleCheckFontUpload(event)" style="display:none">
+          📂 가진 글꼴 파일 올리기 (.ttf · .otf · .woff)
+          <small>이 태블릿에만 저장돼요. 칠판 글씨체는 그대로예요.</small>
+        </label>
+        <button type="button" class="ck-menu-leave" onclick="closeCheckMenu(); if (confirm('선생님 화면(칠판 화면)으로 바꿀까요?')) leaveCheckView();">선생님 화면(칠판 화면)으로 돌아가기</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast-msg"class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[210] bg-slate-900/90 text-white px-5 py-2.5 rounded-full text-xs font-black shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
@@ -1574,6 +1609,7 @@
         canvasPattern: 'dot',
         customCanvasBg: '',
         fontFamily: 'font-noto',
+        checkFontFamily: '',   // 학생 체크용 화면 글씨체 ('' = 칠판과 같게)
         customFontName: '',
         chimeSoundType: 'school',
         notice: { title: '', body: '', timestamp: '' },
@@ -2428,6 +2464,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'fonts';
     let customFontLoaded = false;
+    let customFontLocalName = '';   // 이 기기에 올린 글꼴 파일 이름
 
     function openFontDB() {
       return new Promise((resolve, reject) => {
@@ -2484,6 +2521,7 @@
         const fontName = file.name.replace(/\.[^/.]+$/, '');
         await applyCustomFontBuffer(buffer);
         await saveFontToDB(buffer, fontName);
+        customFontLocalName = fontName;
         appState.fontFamily = 'font-custom';
         appState.customFontName = fontName;
         saveStateToServer();
@@ -2508,6 +2546,7 @@
         const saved = await loadFontFromDB();
         if (saved && saved.data) {
           await applyCustomFontBuffer(saved.data);
+          customFontLocalName = saved.name || '';
           updateCustomFontUI(saved.name);
           if (appState.fontFamily === 'font-custom') applyFontFamily('font-custom');
         }
@@ -2553,7 +2592,7 @@
     function applyFontFamily(fontClass) {
       const body = document.getElementById('app-body');
       const select = document.getElementById('font-family-select');
-      ['font-noto', 'font-jua', 'font-dohyeon', 'font-gowundodum', 'font-gowunbatang', 'font-gaegu', 'font-custom'].forEach(f => body?.classList.remove(f));
+      ['font-noto', 'font-jua', 'font-dohyeon', 'font-gowundodum', 'font-gowunbatang', 'font-ibmplex', 'font-gaegu', 'font-custom'].forEach(f => body?.classList.remove(f));
       body?.classList.add(fontClass);
       if (select) {
         const opt = document.getElementById('opt-custom-font');
@@ -4483,7 +4522,7 @@
         clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
           btn?.classList.remove('pressing');
-          if (confirm('선생님 화면(칠판 화면)으로 바꿀까요?')) leaveCheckView();
+          openCheckMenu();
         }, 2000);
       };
       const cancel = () => {
@@ -4521,8 +4560,84 @@
       el.innerText = `${h}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
+    // 학생 체크용 화면 글씨체 (칠판과 따로 고름, 모든 기기에 저장됨)
+    const CHECK_FONTS = [
+      ['', '칠판과 같게'],
+      ['font-noto', '노토산스 (기본 고딕)'],
+      ['font-jua', '주아체 (동글동글)'],
+      ['font-dohyeon', '도현체 (또박또박)'],
+      ['font-gowundodum', '고운돋움 (부드러운 고딕)'],
+      ['font-gowunbatang', '고운바탕 (명조)'],
+      ['font-ibmplex', 'IBM Plex Sans KR (깔끔한 고딕)'],
+      ['font-gaegu', '개구체 (손글씨)']
+    ];
+    const ALL_FONT_CLASSES = ['font-noto', 'font-jua', 'font-dohyeon', 'font-gowundodum', 'font-gowunbatang', 'font-ibmplex', 'font-gaegu', 'font-custom'];
+    function applyCheckFont() {
+      const view = document.getElementById('check-view');
+      if (!view) return;
+      ALL_FONT_CLASSES.forEach(f => view.classList.remove(f));
+      if (appState.checkFontFamily) view.classList.add(appState.checkFontFamily);
+    }
+
+    function openCheckMenu() {
+      const menu = document.getElementById('ck-menu');
+      const list = document.getElementById('ck-font-list');
+      if (!menu || !list) return;
+      list.innerHTML = '';
+      const boardFont = appState.fontFamily || 'font-noto';
+      const fonts = CHECK_FONTS.slice();
+      // 이 기기에 올린 글꼴 파일이 있으면 목록에 넣음
+      if (customFontLoaded) fonts.push(['font-custom', `📂 내 글꼴: ${customFontLocalName || '올린 파일'}`]);
+      fonts.forEach(([cls, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `ck-font-btn ${cls || boardFont}${(appState.checkFontFamily || '') === cls ? ' on' : ''}`;
+        b.innerHTML = `<span class="big">가나다 강다훈</span><span class="lbl">${escapeHtml(label)}</span>`;
+        b.onclick = () => setCheckFont(cls);
+        list.appendChild(b);
+      });
+      menu.classList.remove('hidden');
+    }
+    function closeCheckMenu() {
+      document.getElementById('ck-menu')?.classList.add('hidden');
+    }
+    // 학생 체크용 태블릿에서 직접 글꼴 파일(.ttf 등)을 올림. 파일은 이 태블릿에만 저장됨 (칠판 글씨체는 그대로)
+    async function handleCheckFontUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) {
+        showToast('20MB 이하의 글꼴 파일만 올릴 수 있어요.');
+        return;
+      }
+      try {
+        showToast('글꼴 파일을 읽는 중이에요...');
+        const buffer = await file.arrayBuffer();
+        const fontName = file.name.replace(/\.[^/.]+$/, '');
+        await applyCustomFontBuffer(buffer);
+        await saveFontToDB(buffer, fontName);
+        customFontLocalName = fontName;
+        updateCustomFontUI(fontName);
+        setCheckFont('font-custom');
+        showToast(`'${fontName}' 글꼴을 학생 화면에 적용했어요! 🔤`);
+      } catch (err) {
+        console.error(err);
+        showToast('글꼴 파일을 읽지 못했어요. .ttf, .otf, .woff 파일인지 확인해 주세요.');
+      }
+    }
+
+    function setCheckFont(cls) {
+      appState.checkFontFamily = cls;
+      saveStateToServer();
+      applyCheckFont();
+      renderCheckView();
+      openCheckMenu();   // 고른 표시 다시 그림
+      showToast('학생 체크용 화면 글씨체를 바꿨어요.');
+    }
+
     function renderCheckView() {
       if (!isCheckView()) return;
+      applyCheckFont();
       const memo = getActiveMemo();
 
       // 제목: 이어진 할 일 이름 (없으면 학생 활동명), 색도 할 일 카드와 같게
