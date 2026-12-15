@@ -619,7 +619,7 @@
         <div class="flex flex-col gap-1.5 pb-2 border-b theme-border mb-2">
           <div class="flex items-center gap-2 w-full">
             <span class="text-amber-500 text-lg flex-shrink-0">🏆</span>
-            <input id="group-task-title-input" type="text" placeholder="활동명을 입력하세요" onchange="updateGroupTaskTitle(this.value)" class="flex-1 w-full px-3 py-1.5 bg-amber-50/90 border-2 border-amber-300 rounded-xl font-black text-amber-950 placeholder:text-amber-400/60 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none shadow-sm tracking-tight transition-all text-base select-text">
+            <input id="group-task-title-input" type="text" placeholder="활동명을 입력하세요" onchange="updateGroupTaskTitle(this.value)" class="flex-1 w-full px-3 py-1.5 bg-amber-100/95 border-2 border-amber-300 rounded-xl font-black text-amber-950 placeholder:text-amber-400/60 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none shadow-sm tracking-tight transition-all text-base select-text">
           </div>
           <div class="flex items-center justify-between px-1">
             <span id="group-summary-badge" class="px-3 py-1 rounded-full font-black bg-indigo-50 text-indigo-700 text-xs">0/4 모둠 완료</span>
@@ -648,7 +648,7 @@
         <div class="flex flex-col gap-1.5 pb-2 border-b theme-border mb-2">
           <div class="flex items-center gap-2 w-full">
             <span class="text-emerald-500 text-lg flex-shrink-0">👨‍🎓</span>
-            <input id="student-task-title-input" type="text" placeholder="과제명을 입력하세요" onchange="updateStudentTaskTitle(this.value)" class="flex-1 w-full px-3 py-1.5 bg-emerald-50/90 border-2 border-emerald-300 rounded-xl font-black text-emerald-950 placeholder:text-emerald-400/60 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none shadow-sm tracking-tight transition-all text-base select-text">
+            <input id="student-task-title-input" type="text" placeholder="과제명을 입력하세요" onchange="updateStudentTaskTitle(this.value)" class="flex-1 w-full px-3 py-1.5 bg-amber-100/95 border-2 border-amber-300 rounded-xl font-black text-amber-950 placeholder:text-amber-400/60 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none shadow-sm tracking-tight transition-all text-base select-text">
           </div>
           <div class="flex items-center justify-between px-1">
             <span id="student-summary-badge" class="px-3 py-1 rounded-full font-black bg-indigo-50 text-indigo-700 text-xs">0/0명 완료</span>
@@ -831,7 +831,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-8</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-9</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -3443,9 +3443,14 @@
     }
 
     // 칠판 위 활동명 칸: 할 일이 연결되어 있으면 그 이름을 보여 주고 잠금
+    // 모둠·학생 현황 제목 칸 색 = 연결된 할 일 카드 색 (연결된 카드가 없으면 노랑). 두 칸이 늘 같은 색
+    const TASK_TITLE_RING = { yellow: 'amber', emerald: 'emerald', rose: 'rose', blue: 'indigo' };
     function syncTaskTitleInput(input, manualTitle) {
       if (!input) return;
       const memo = getActiveMemo();
+      const colorKey = (memo && MEMO_COLOR_CLASSES[memo.color]) ? memo.color : 'yellow';
+      const ring = TASK_TITLE_RING[colorKey];
+      input.className = `flex-1 w-full px-3 py-1.5 border-2 rounded-xl font-black ${MEMO_COLOR_CLASSES[colorKey]} placeholder:text-${ring}-400/60 focus:bg-white focus:ring-2 focus:ring-${ring}-500 outline-none shadow-sm tracking-tight transition-all text-base select-text`;
       if (memo) {
         input.value = memoTitle(memo);
         input.readOnly = true;
