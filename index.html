@@ -156,12 +156,17 @@
     .free-memo-card {
       touch-action: none;
       user-select: none;
-      transition: box-shadow 0.15s ease;
+      transition: box-shadow 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .free-memo-card:hover {
       box-shadow: 0 12px 24px -6px rgba(0,0,0,0.15);
     }
-    /* 완료한 할 일: 회색 글씨 + 가운데 줄 */
+    /* 완료한 할 일: 회색 메모지 + 회색 글씨 + 가운데 줄 */
+    .memo-done-card {
+      background-color: rgba(226, 232, 240, 0.9) !important;
+      border-color: #cbd5e1 !important;
+      color: #64748b !important;
+    }
     .memo-done-text {
       color: #94a3b8 !important;
       text-decoration: line-through;
@@ -360,7 +365,7 @@
     }
     .ck-task:active { transform: scale(0.97); }
     .ck-task.active { outline: 4px solid #6366f1; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(99,102,241,0.18); }
-    .ck-task.done { opacity: 0.55; text-decoration: line-through; }
+    .ck-task.done { background: #e2e8f0 !important; border-color: #cbd5e1 !important; color: #94a3b8 !important; text-decoration: line-through; }
     .ck-task-hint { font-size: 12px; font-weight: 800; color: var(--text-sub); padding: 0 4px; flex-shrink: 0; }
     .ck-main { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
     .ck-groups { flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
@@ -951,7 +956,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-15-14</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-17-1</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -3476,8 +3481,9 @@
         const pos = defaultMemoPosition(index);
 
         const isActiveTask = memo.id === appState.activeMemoId;
+        const colorCls = memo.done ? 'memo-done-card' : (MEMO_COLOR_CLASSES[memo.color] || MEMO_COLOR_CLASSES.yellow);
         card.dataset.memoId = memo.id;
-        card.className = `free-memo-card absolute pt-1.5 px-2.5 pb-1.5 rounded-2xl border shadow-sm flex flex-col justify-start cursor-grab active:cursor-grabbing ${MEMO_COLOR_CLASSES[memo.color] || MEMO_COLOR_CLASSES.yellow}${isActiveTask ? ' memo-active-task' : ''}`;
+        card.className = `free-memo-card absolute pt-1.5 px-2.5 pb-1.5 rounded-2xl border shadow-sm flex flex-col justify-start cursor-grab active:cursor-grabbing ${colorCls}${isActiveTask ? ' memo-active-task' : ''}`;
         card.style.left = `${memo.x ?? pos.x}px`;
         card.style.top = `${memo.y ?? pos.y}px`;
         card.style.width = `${memo.w || 180}px`;
@@ -3774,6 +3780,30 @@
       return Math.max(2, Math.min(12, appState.groupCount || 4));
     }
 
+    // 연결된 할 일 카드에 대해 모든 학생(또는 명단이 없을 경우 모든 모둠)이 완료되었는지 자동 반영
+    function syncActiveMemoDoneFromCompletion() {
+      const memo = getActiveMemo();
+      if (!memo) return false;
+      const students = parseStudentList(appState.studentListRaw).filter(st => !st.isVacant);
+      const sStatus = curStudentStatus(false);
+      const gStatus = curGroupStatus(false);
+      let allDone = false;
+      if (students.length > 0) {
+        allDone = students.every(st => !!sStatus[String(st.num)]);
+      } else {
+        const count = getGroupCount();
+        allDone = count > 0;
+        for (let i = 1; i <= count; i++) {
+          if (!gStatus[String(i)]) { allDone = false; break; }
+        }
+      }
+      if (!!memo.done !== allDone) {
+        memo.done = allDone;
+        return true;
+      }
+      return false;
+    }
+
     // 성을 뺀 이름: 김민지 → 민지, 남궁민수 → 민수. 두 글자 이름이나 한글이 아닌 이름은 그대로
     const TWO_CHAR_SURNAMES = ['남궁', '황보', '제갈', '선우', '독고', '사공', '서문', '동방', '어금', '망절'];
     function givenName(fullName) {
@@ -3923,9 +3953,15 @@
       gStatus[groupId] = done;
       const members = getGroupMembers(groupId);
       members.forEach(st => { sStatus[String(st.num)] = done; });
+      const memoChanged = syncActiveMemoDoneFromCompletion();
       saveStateToServer();
+      if (memoChanged) renderMemos();
       renderTaskLinkedWidgets();
-      if (members.length) showToast(done ? `${groupId}모둠 학생 ${members.length}명 모두 완료! 🎉` : `${groupId}모둠을 다시 활동중으로 바꿨습니다.`);
+      if (memoChanged && getActiveMemo()?.done) {
+        showToast('모든 활동 완료! 할 일 메모도 완료로 표시됐어요 🎉');
+      } else if (members.length) {
+        showToast(done ? `${groupId}모둠 학생 ${members.length}명 모두 완료! 🎉` : `${groupId}모둠을 다시 활동중으로 바꿨습니다.`);
+      }
     }
 
     function resetAllGroupsToWorking() {
@@ -3934,7 +3970,9 @@
       // 모둠에 속한 학생도 함께 되돌려 모둠·학생 현황이 서로 맞도록
       const sStatus = curStudentStatus(true);
       Object.keys(appState.studentGroups).forEach(num => { delete sStatus[num]; });
+      const memoChanged = syncActiveMemoDoneFromCompletion();
       saveStateToServer();
+      if (memoChanged) renderMemos();
       renderTaskLinkedWidgets();
       showToast('모든 모둠이 활동중으로 초기화되었습니다.');
     }
@@ -4049,7 +4087,12 @@
           if (allDone) showToast(`${g}모둠 모두 완료! 🎉`);
         }
       }
+      const memoChanged = syncActiveMemoDoneFromCompletion();
       saveStateToServer();
+      if (memoChanged) {
+        renderMemos();
+        if (getActiveMemo()?.done) showToast('모두 완료! 할 일 메모도 완료로 표시됐어요 🎉');
+      }
       renderTaskLinkedWidgets();
     }
 
@@ -4057,7 +4100,9 @@
       const ts = getActiveTaskStatus(true);
       if (ts) { ts.student = {}; ts.group = {}; }
       else { appState.studentStatus = {}; appState.groupStatus = {}; }
+      const memoChanged = syncActiveMemoDoneFromCompletion();
       saveStateToServer();
+      if (memoChanged) renderMemos();
       renderTaskLinkedWidgets();
       showToast('모든 학생(과 모둠)이 활동중으로 초기화되었습니다.');
     }
@@ -4878,7 +4923,15 @@
       const titleEl = document.getElementById('ck-title');
       if (titleEl) {
         titleEl.innerText = (memo ? memoTitle(memo) : appState.studentTaskTitle) || '오늘의 활동';
-        paintCheckColor(titleEl, memo ? memo.color : 'yellow');
+        if (memo && memo.done) {
+          titleEl.style.background = '#e2e8f0';
+          titleEl.style.borderColor = '#cbd5e1';
+          titleEl.style.color = '#94a3b8';
+          titleEl.style.textDecoration = 'line-through';
+        } else {
+          titleEl.style.textDecoration = 'none';
+          paintCheckColor(titleEl, memo ? memo.color : 'yellow');
+        }
       }
 
       // 할 일 목록 (누르면 그 할 일로 현황이 바뀜 — 칠판에도 똑같이 반영)
