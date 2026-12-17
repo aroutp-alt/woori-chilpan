@@ -177,9 +177,17 @@
     .free-memo-card.memo-is-done .memo-done-text { color: #9ca3af !important; }
     .memo-auto-done-label { color: #64748b; }
     /* 위젯별 글자 색 (사용자가 고른 색). 버튼과 '완료' 알약, 끝난 할 일 카드는 그대로 둠 */
-    .board-widget.has-font-color .widget-content *:not(button):not(button *):not(.done-pill):not(.memo-is-done):not(.memo-is-done *) {
-      color: var(--wfc) !important;
+    /* 제목(.fc-title)과 설명·나머지 글씨를 따로 */
+    .board-widget.has-fc-d .widget-content *:not(button):not(button *):not(.done-pill):not(.memo-is-done):not(.memo-is-done *):not(.fc-title):not(.fc-title *) {
+      color: var(--wfc-d) !important;
     }
+    .board-widget.has-fc-t .widget-content :is(.fc-title, .fc-title *):not(button):not(.memo-is-done *) {
+      color: var(--wfc-t) !important;
+    }
+    #font-color-pop .fc-tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 10px; margin-bottom: 8px; }
+    #font-color-pop .fc-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 0; border-radius: 8px; font-size: 12px; font-weight: 900; color: #64748b; }
+    #font-color-pop .fc-tab.on { background: #fff; color: #312e81; box-shadow: 0 1px 3px rgba(15,23,42,0.18); }
+    #font-color-pop .fc-dot { width: 11px; height: 11px; border-radius: 999px; border: 1px solid #cbd5e1; }
     #font-color-pop {
       position: fixed; z-index: 9999; display: none;
       background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
@@ -605,7 +613,7 @@
         </div>
         <div class="flex items-center justify-between gap-3 mt-1">
           <div class="flex items-baseline gap-1">
-            <span id="live-time" data-fs="48" class="font-black tracking-tight theme-text-main leading-none text-5xl">--:--</span>
+            <span id="live-time" data-fs="48" class="fc-title font-black tracking-tight theme-text-main leading-none text-5xl">--:--</span>
             <span id="live-seconds" data-fs="14" class="font-mono font-black theme-text-sub text-sm">--</span>
           </div>
           <div class="flex-1 bg-amber-50/90 rounded-2xl p-2.5 border border-amber-200 flex items-center gap-2.5 max-w-[210px]">
@@ -614,7 +622,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <div id="leader-label-text" data-fs="11" class="font-black text-amber-800 uppercase tracking-tight text-[11px]">오늘의 반장</div>
-              <div id="leader-name" data-fs="18" class="font-black text-slate-900 truncate leading-tight text-lg">-</div>
+              <div id="leader-name" data-fs="18" class="fc-title font-black text-slate-900 truncate leading-tight text-lg">-</div>
               <div id="next-leader-name" data-fs="11" class="text-slate-500 truncate leading-none mt-0.5 font-bold text-[11px]">다음: -</div>
             </div>
           </div>
@@ -642,7 +650,7 @@
             <i class="fa-solid fa-book-open"></i>
           </div>
           <div class="min-w-0 flex-1">
-            <div id="cur-period-title" data-fs="24" class="font-black theme-text-main truncate text-2xl" style="line-height:1.3; padding-bottom:2px;">수업 일과 진행 중</div>
+            <div id="cur-period-title" data-fs="24" class="fc-title font-black theme-text-main truncate text-2xl" style="line-height:1.3; padding-bottom:2px;">수업 일과 진행 중</div>
             <div id="cur-period-desc" data-fs="12" class="font-bold theme-text-sub mt-0.5 truncate text-xs" style="line-height:1.5; padding:1px 0;">선생님 말씀에 집중해주세요! 📖</div>
           </div>
         </div>
@@ -667,7 +675,7 @@
         </div>
       </div>
       <div class="widget-content flex-1 flex flex-col justify-start overflow-y-auto px-1.5 py-0.5">
-        <h2 id="board-notice-title" data-fs="20" class="font-black theme-text-main leading-tight text-xl">등록된 공지사항이 없습니다.</h2>
+        <h2 id="board-notice-title" data-fs="20" class="fc-title font-black theme-text-main leading-tight text-xl">등록된 공지사항이 없습니다.</h2>
         <p id="board-notice-body" data-fs="12" class="font-bold theme-text-sub mt-1 whitespace-pre-line leading-relaxed text-xs">스마트폰 리모컨이나 설정에서 공지를 입력해주세요.</p>
       </div>
       <div class="widget-resize-handle" onmousedown="startResize(event, 'widget-notice')" ontouchstart="startResize(event, 'widget-notice')"><i class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i></div>
@@ -975,7 +983,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-17</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-17-2</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -3248,29 +3256,54 @@
       }
     }
 
-    function openFontColorPop(key, btn) {
+    // 위젯 글자 색 값: { t: 제목 색, d: 설명·나머지 색 } (예전에 저장한 한 가지 색 글자는 둘 다로 봄)
+    function getWidgetFontColor(key) {
+      const v = (appState.fontColors || {})[key];
+      if (!v) return { t: '', d: '' };
+      if (typeof v === 'string') return { t: v, d: v };
+      return { t: v.t || '', d: v.d || '' };
+    }
+    let fontColorPopPart = 't';
+
+    function openFontColorPop(key, btn, keepPart) {
       const pop = document.getElementById('font-color-pop');
       if (!pop) return;
-      if (pop.classList.contains('open') && fontColorPopKey === key) { closeFontColorPop(); return; }
+      if (!keepPart && pop.classList.contains('open') && fontColorPopKey === key) { closeFontColorPop(); return; }
+      if (!keepPart) fontColorPopPart = 't';
       fontColorPopKey = key;
-      const cur = (appState.fontColors || {})[key] || '';
+      fontColorPopBtn = btn;
+      const both = getWidgetFontColor(key);
+      const part = fontColorPopPart;
+      const cur = both[part] || '';
+      const dot = c => `<span class="fc-dot" style="background:${c || 'transparent'}${c ? '' : ';border-style:dashed'}"></span>`;
       pop.innerHTML = `
         <div class="text-[12px] font-black text-slate-700 mb-2">글자 색 <span class="text-[10px] font-bold text-slate-400">(이 위젯만)</span></div>
+        <div class="fc-tabs">
+          <button type="button" class="fc-tab${part === 't' ? ' on' : ''}" onclick="switchFontColorPart('t')">${dot(both.t)}제목</button>
+          <button type="button" class="fc-tab${part === 'd' ? ' on' : ''}" onclick="switchFontColorPart('d')">${dot(both.d)}설명</button>
+        </div>
         <div class="grid grid-cols-6 gap-1.5 mb-2">
           ${FONT_COLOR_SWATCHES.map(([c, n]) => `<button type="button" class="fc-sw${cur.toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${n}" onclick="setWidgetFontColor('${key}', '${c}')"></button>`).join('')}
         </div>
         <div class="flex items-center gap-1.5">
           <label class="flex-1 flex items-center gap-1.5 text-[11px] font-black text-slate-600 cursor-pointer px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">
-            <input type="color" value="${cur || '#0f172a'}" class="w-5 h-5 border-0 p-0 bg-transparent cursor-pointer" oninput="setWidgetFontColor('${key}', this.value, true)">
+            <input type="color" value="${cur || '#0f172a'}" class="w-5 h-5 border-0 p-0 bg-transparent cursor-pointer" oninput="setWidgetFontColor('${key}', this.value, true)" onchange="setWidgetFontColor('${key}', this.value)">
             직접 고르기
           </label>
           <button type="button" class="text-[11px] font-black text-slate-600 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200" onclick="setWidgetFontColor('${key}', '')">기본 색</button>
-        </div>`;
+        </div>
+        <div class="text-[10px] font-bold text-slate-400 mt-2 leading-snug">제목: 큰 글씨(알림 제목, 과목 이름, 시각 등)<br>설명: 그 밖의 글씨</div>`;
       pop.classList.add('open');
       const r = btn.getBoundingClientRect();
-      const pw = 218, ph = pop.offsetHeight || 150;
+      const pw = 218, ph = pop.offsetHeight || 190;
       pop.style.left = `${Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw))}px`;
-      pop.style.top = `${Math.min(window.innerHeight - ph - 8, r.bottom + 6)}px`;
+      pop.style.top = `${Math.max(8, Math.min(window.innerHeight - ph - 8, r.bottom + 6))}px`;
+    }
+
+    let fontColorPopBtn = null;
+    function switchFontColorPart(part) {
+      fontColorPopPart = part;
+      if (fontColorPopKey && fontColorPopBtn) openFontColorPop(fontColorPopKey, fontColorPopBtn, true);
     }
 
     function closeFontColorPop() {
@@ -3280,24 +3313,28 @@
     }
 
     let fontColorSaveTimer = null;
-    function setWidgetFontColor(key, color, keepOpen) {
+    // 고른 칸(제목/설명)만 바꿈. 창은 열어 둬서 다른 칸도 바로 고를 수 있게
+    function setWidgetFontColor(key, color, dragging) {
       if (!appState.fontColors || typeof appState.fontColors !== 'object') appState.fontColors = {};
-      if (color) appState.fontColors[key] = color; else delete appState.fontColors[key];
+      const both = getWidgetFontColor(key);
+      both[fontColorPopPart] = color || '';
+      if (both.t || both.d) appState.fontColors[key] = both; else delete appState.fontColors[key];
       applyWidgetFontColors();
       // 직접 고르기는 끌면서 계속 바뀌므로 잠깐 멈췄을 때 한 번만 저장
       clearTimeout(fontColorSaveTimer);
-      fontColorSaveTimer = setTimeout(saveStateToServer, keepOpen ? 400 : 0);
-      if (!keepOpen) closeFontColorPop();
+      fontColorSaveTimer = setTimeout(saveStateToServer, dragging ? 400 : 0);
+      if (!dragging && fontColorPopBtn) openFontColorPop(key, fontColorPopBtn, true);
     }
 
     function applyWidgetFontColors() {
-      const colors = appState.fontColors || {};
       WIDGET_KEYS.forEach(k => {
         const w = document.getElementById(`widget-${k}`);
         if (!w) return;
-        const c = colors[k];
-        w.classList.toggle('has-font-color', !!c);
-        if (c) w.style.setProperty('--wfc', c); else w.style.removeProperty('--wfc');
+        const { t, d } = getWidgetFontColor(k);
+        w.classList.toggle('has-fc-t', !!t);
+        w.classList.toggle('has-fc-d', !!d);
+        if (t) w.style.setProperty('--wfc-t', t); else w.style.removeProperty('--wfc-t');
+        if (d) w.style.setProperty('--wfc-d', d); else w.style.removeProperty('--wfc-d');
       });
     }
 
@@ -3390,7 +3427,7 @@
         card.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <span class="w-8 h-8 rounded-xl ${hasSub ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center text-sm font-black flex-shrink-0">${i}</span>
-            <span data-fs="16" class="font-black ${hasSub ? 'text-slate-800' : 'text-slate-400'} truncate text-base">${hasSub ? escapeHtml(sub) : '(수업 미등록)'}</span>
+            <span data-fs="16" class="fc-title font-black ${hasSub ? 'text-slate-800' : 'text-slate-400'} truncate text-base">${hasSub ? escapeHtml(sub) : '(수업 미등록)'}</span>
           </div>
         `;
         container.appendChild(card);
@@ -3651,7 +3688,7 @@
                 onblur="saveMemoInlineEdit(${index}, this.value)"
                 onkeydown="handleMemoEditKeydown(event, ${index})">${escapeHtml(memo.text)}</textarea>
             ` : `
-              <div id="memo-text-${index}" class="font-black whitespace-pre-line select-none text-left tracking-tight${isDone ? ' memo-done-text' : ''}"
+              <div id="memo-text-${index}" class="fc-title font-black whitespace-pre-line select-none text-left tracking-tight${isDone ? ' memo-done-text' : ''}"
                 style="font-size: ${memo.fontSize || 16}px; line-height: 1.25; margin: 0; padding: 0;" title="더블클릭하여 내용 수정">${escapeHtml(memo.text)}</div>
             `}
           </div>
@@ -4018,7 +4055,7 @@
       const memo = getActiveMemo();
       const colorKey = (memo && MEMO_COLOR_CLASSES[memo.color]) ? memo.color : 'yellow';
       const ring = TASK_TITLE_RING[colorKey];
-      input.className = `flex-1 w-full px-3 py-1.5 border-2 rounded-xl font-black ${MEMO_COLOR_CLASSES[colorKey]} placeholder:text-${ring}-400/60 focus:bg-white focus:ring-2 focus:ring-${ring}-500 outline-none shadow-sm tracking-tight transition-all text-base select-text`;
+      input.className = `fc-title flex-1 w-full px-3 py-1.5 border-2 rounded-xl font-black ${MEMO_COLOR_CLASSES[colorKey]} placeholder:text-${ring}-400/60 focus:bg-white focus:ring-2 focus:ring-${ring}-500 outline-none shadow-sm tracking-tight transition-all text-base select-text`;
       if (memo) {
         input.value = memoTitle(memo);
         input.readOnly = true;
@@ -4074,14 +4111,14 @@
           card.className = 'done-card cursor-pointer p-3 rounded-2xl border-2 flex flex-col items-center justify-center transition-all shadow-sm';
           card.innerHTML = `
             <div data-fs="13" class="done-label font-black mb-1 text-xs whitespace-nowrap">${i}모둠</div>
-            <div data-fs="24" class="done-label font-black text-2xl leading-tight whitespace-nowrap">완료 🎉</div>
+            <div data-fs="24" class="fc-title done-label font-black text-2xl leading-tight whitespace-nowrap">완료 🎉</div>
             ${memberLine}
           `;
         } else {
           card.className = 'cursor-pointer p-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/80 hover:bg-amber-100/80 text-amber-950 flex flex-col items-center justify-center transition-all shadow-sm';
           card.innerHTML = `
             <div data-fs="13" class="font-black text-amber-800 mb-1 text-xs whitespace-nowrap">${i}모둠</div>
-            <div data-fs="24" class="font-black text-2xl text-amber-900 leading-tight whitespace-nowrap">활동중 ⏳</div>
+            <div data-fs="24" class="fc-title font-black text-2xl text-amber-900 leading-tight whitespace-nowrap">활동중 ⏳</div>
             ${memberLine}
           `;
         }
@@ -4193,7 +4230,7 @@
           card.className = 'done-card cursor-pointer p-3 rounded-2xl border-2 flex flex-col items-center justify-center text-center transition shadow-sm gap-1 hover:scale-[1.02]';
           card.innerHTML = `
             <span data-fs="13" class="done-label font-mono font-black text-xs leading-none">${st.num}번</span>
-            <span data-fs="17" class="done-name font-black text-sm leading-tight my-1">${escapeHtml(st.name)}</span>
+            <span data-fs="17" class="fc-title done-name font-black text-sm leading-tight my-1">${escapeHtml(st.name)}</span>
             <span data-fs="11" class="done-pill px-2.5 py-1 rounded-full text-[10px] font-black mt-0.5 shadow-sm leading-none">완료 🎉</span>
           `;
         } else {
@@ -4201,7 +4238,7 @@
           card.className = 'cursor-pointer p-3 rounded-2xl border-2 border-dashed border-slate-200 bg-white hover:bg-slate-50 text-slate-800 flex flex-col items-center justify-center text-center transition shadow-sm gap-1 hover:scale-[1.02]';
           card.innerHTML = `
             <span data-fs="13" class="font-mono font-bold text-slate-400 text-xs leading-none">${st.num}번</span>
-            <span data-fs="17" class="font-black text-slate-800 text-sm leading-tight my-1">${escapeHtml(st.name)}</span>
+            <span data-fs="17" class="fc-title font-black text-slate-800 text-sm leading-tight my-1">${escapeHtml(st.name)}</span>
             <span data-fs="11" class="text-[10px] text-amber-600 font-black mt-0.5 leading-none">활동중 ⏳</span>
           `;
         }
