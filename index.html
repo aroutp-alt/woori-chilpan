@@ -134,6 +134,14 @@
     /* 위젯을 좁게 줄여도 띠 제목은 말줄임, 단추는 그대로 */
     .widget-handle-bar > :first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .widget-handle-bar > :last-child { flex-shrink: 0; }
+    /* 띠의 🎨 A− A+ 단추: 평소엔 숨기고, 마우스를 올리거나(PC) 띠를 톡 누르거나(전자칠판) 위젯 편집 중일 때만 보임 */
+    .widget-handle-bar > :last-child { display: none !important; }
+    .board-widget.show-ctrls .widget-handle-bar > :last-child,
+    .edit-mode .widget-handle-bar > :last-child { display: flex !important; }
+    @media (hover: hover) and (pointer: fine) {
+      .board-widget:hover .widget-handle-bar > :last-child { display: flex !important; }
+    }
+    .widget-handle-bar { cursor: pointer; }
     /* 시간표 '과목 + 활동' 보기의 활동 글씨 */
     .tt-note { white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.3; }
     .edit-hint {
@@ -605,6 +613,11 @@
         </div>
       </div>
 
+      <button onclick="openHelpModal('log')" title="도움말 · 업데이트 기록 · 사용설명서" class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-center text-slate-700 transition">
+        <i class="fa-solid fa-circle-question text-sm"></i>
+        <span id="help-new-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+      </button>
+
       <button onclick="openClassSettingsModal()" title="교실 종합 설정" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-center text-slate-700 transition">
         <i class="fa-solid fa-gear text-sm"></i>
       </button>
@@ -722,13 +735,12 @@
             </div>
             <span id="timetable-day-label" data-fs="12" class="font-black theme-text-sub text-xs whitespace-nowrap">-</span>
           </div>
-          <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl overflow-x-auto">
-            <button id="tt-day-btn-auto" onclick="selectTimetableDayView('auto')" class="px-2 py-0.5 rounded-lg text-[11px] font-black bg-indigo-600 text-white shadow-sm transition">오늘</button>
-            <button id="tt-day-btn-mon" onclick="selectTimetableDayView('mon')" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition">월</button>
-            <button id="tt-day-btn-tue" onclick="selectTimetableDayView('tue')" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition">화</button>
-            <button id="tt-day-btn-wed" onclick="selectTimetableDayView('wed')" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition">수</button>
-            <button id="tt-day-btn-thu" onclick="selectTimetableDayView('thu')" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition">목</button>
-            <button id="tt-day-btn-fri" onclick="selectTimetableDayView('fri')" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition">금</button>
+          <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl" title="오늘 요일에 색이 들어와요. 다른 요일을 누르면 그날 시간표, 오늘 요일을 다시 누르면 오늘로 돌아와요">
+            <button id="tt-day-btn-mon" onclick="selectTimetableDayView('mon')" class="flex-1">월</button>
+            <button id="tt-day-btn-tue" onclick="selectTimetableDayView('tue')" class="flex-1">화</button>
+            <button id="tt-day-btn-wed" onclick="selectTimetableDayView('wed')" class="flex-1">수</button>
+            <button id="tt-day-btn-thu" onclick="selectTimetableDayView('thu')" class="flex-1">목</button>
+            <button id="tt-day-btn-fri" onclick="selectTimetableDayView('fri')" class="flex-1">금</button>
           </div>
         </div>
         <div id="timetable-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
@@ -996,6 +1008,42 @@
   </div>
 
   <!-- [6] 교실 종합 설정 모달 -->
+  <!-- 새 소식 팝업 (새 버전을 처음 켰을 때 한 번) -->
+  <div id="whatsnew-modal" class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 pt-5 pb-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white">
+        <div class="text-xs font-black opacity-80">우리반 칠판이 새로워졌어요</div>
+        <div class="text-2xl font-black mt-0.5">🎉 새로 바뀐 점</div>
+      </div>
+      <div id="whatsnew-body" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+      <div class="flex items-center gap-2 px-6 py-4 border-t border-slate-100">
+        <button type="button" onclick="closeWhatsNew(); openHelpModal('log');" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black">지난 기록 보기</button>
+        <button type="button" onclick="openGuidePage()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-black">📖 사용설명서</button>
+        <button type="button" onclick="closeWhatsNew()" class="ml-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 도움말: 업데이트 기록 · 사용설명서 -->
+  <div id="help-modal" class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if (event.target === this) closeHelpModal()">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl h-[80vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-4 pb-2">
+        <div class="text-lg font-black text-slate-800">❓ 도움말 <span id="help-version-text" class="ml-1 text-[11px] font-bold text-slate-400 align-middle"></span></div>
+        <button type="button" onclick="closeHelpModal()" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex gap-1 px-5 border-b border-slate-200">
+        <button type="button" id="help-tab-log" onclick="switchHelpTab('log')" class="py-2.5 px-4 border-b-2 text-sm font-black">🆕 업데이트 기록</button>
+        <button type="button" id="help-tab-guide" onclick="switchHelpTab('guide')" class="py-2.5 px-4 border-b-2 text-sm font-black">📖 사용설명서</button>
+      </div>
+      <div id="help-pane-log" class="flex-1 overflow-y-auto px-5 py-4 space-y-4"></div>
+      <div id="help-pane-guide" class="flex-1 overflow-y-auto px-5 py-4 hidden">
+        <p class="text-sm font-bold text-slate-600 mb-3">보고 싶은 부분을 누르면 사용설명서 웹페이지가 새 창으로 열려요.</p>
+        <div id="help-guide-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <button type="button" onclick="openGuidePage()" class="mt-4 w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black">📖 사용설명서 처음부터 보기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
@@ -1005,7 +1053,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <span class="ml-1 text-[10px] font-bold text-slate-400 align-middle">버전 2026-12-17-5</span><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <button type="button" id="app-version-label" onclick="openHelpModal('log')" title="업데이트 기록 보기" class="ml-1 text-[10px] font-bold text-slate-400 hover:text-indigo-600 underline decoration-dotted align-middle">버전 2026-12-17-8</button><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -1177,9 +1225,9 @@
             <div id="cfg-plan-week-list" class="flex flex-wrap gap-1.5"></div>
 
             <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-2.5 space-y-1.5">
-              <div class="text-[11px] font-black text-emerald-800">📋 구글 시트·엑셀에서 붙여넣기</div>
-              <div class="text-[10px] font-bold text-emerald-700/80 leading-snug">주간교육계획 표에서 <b>요일 줄(월~금)부터 마지막 교시까지</b> 칸을 끌어 고르고 Ctrl+C → 아래 칸에 Ctrl+V. 날짜 줄(12/14)까지 고르면 그 주로 알아서 들어가요. 맨 왼쪽 칸에 교시 번호(1, 2, 3…)가 있어야 해요.</div>
-              <textarea id="cfg-plan-paste" rows="3" placeholder="여기에 붙여넣기 (Ctrl+V)" class="w-full p-2 rounded-xl border border-emerald-200 bg-white text-xs font-medium select-text"></textarea>
+              <div class="text-[11px] font-black text-emerald-800">📋 한글(HWP)·엑셀·구글 시트 표 붙여넣기</div>
+              <div class="text-[10px] font-bold text-emerald-700/80 leading-snug">주간교육계획 표에서 <b>요일 줄(월~금)부터 마지막 교시까지</b> 칸을 끌어 고르고(한글은 표 안에서 F5 뒤 방향키·마우스로 칸 고르기) Ctrl+C → 아래 칸에 Ctrl+V. 날짜 줄(12/14)까지 고르면 그 주로 알아서 들어가요. 맨 왼쪽 칸에 교시 번호(1, 2, 3…)가 있어야 해요.</div>
+              <textarea id="cfg-plan-paste" rows="3" onpaste="handleCfgPlanPaste(event)" placeholder="여기에 붙여넣기 (Ctrl+V)" class="w-full p-2 rounded-xl border border-emerald-200 bg-white text-xs font-medium select-text"></textarea>
               <button type="button" onclick="applyCfgPlanPaste()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">표에 채우기</button>
             </div>
 
@@ -3359,6 +3407,35 @@
     }
     let fontColorPopPart = 't';
 
+    // 띠를 톡 누르면 🎨 A− A+ 단추가 나타났다가 몇 초 뒤 다시 숨음(전자칠판은 마우스 올리기가 없어서)
+    const widgetCtrlTimers = {};
+    function showWidgetCtrls(widget, toggle) {
+      if (!widget) return;
+      const id = widget.id;
+      clearTimeout(widgetCtrlTimers[id]);
+      if (toggle && widget.classList.contains('show-ctrls')) { widget.classList.remove('show-ctrls'); return; }
+      widget.classList.add('show-ctrls');
+      const hideLater = () => {
+        widgetCtrlTimers[id] = setTimeout(() => {
+          if (fontColorPopKey && `widget-${fontColorPopKey}` === id) { hideLater(); return; }   // 글자 색 창이 열려 있으면 기다림
+          widget.classList.remove('show-ctrls');
+        }, 5000);
+      };
+      hideLater();
+    }
+
+    function setupWidgetBarTap() {
+      document.querySelectorAll('.board-widget .widget-handle-bar').forEach(bar => {
+        if (bar.dataset.tapReady) return;
+        bar.dataset.tapReady = '1';
+        bar.addEventListener('click', (e) => {
+          const widget = bar.closest('.board-widget');
+          // 단추를 눌렀으면 숨기지 않고 시간만 늘림, 띠를 눌렀으면 보이기/숨기기
+          showWidgetCtrls(widget, !e.target.closest('button'));
+        });
+      });
+    }
+
     function openFontColorPop(key, btn, keepPart) {
       const pop = document.getElementById('font-color-pop');
       if (!pop) return;
@@ -3489,16 +3566,27 @@
       return getScheduleForDay(getTodayWeekdayKey());
     }
 
+    // 요일 단추: 오늘 요일을 누르면 '오늘' 보기(날이 바뀌면 저절로 다음 요일), 다른 요일은 그날 고정
     function selectTimetableDayView(dayKey) {
-      currentTimetableDayView = dayKey;
-      ['auto', ...WEEKDAYS].forEach(k => {
+      currentTimetableDayView = (dayKey === getTodayWeekdayKey()) ? 'auto' : dayKey;
+      renderTimetableList();
+    }
+
+    // 고른 요일 = 진한 색, 오늘 요일(안 골랐을 때) = 테두리 색
+    function syncTimetableDayButtons() {
+      const today = getTodayWeekdayKey();
+      const shown = currentTimetableDayView === 'auto' ? today : currentTimetableDayView;
+      WEEKDAYS.forEach(k => {
         const btn = document.getElementById(`tt-day-btn-${k}`);
         if (!btn) return;
-        btn.className = (k === dayKey)
-          ? 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-indigo-600 text-white shadow-sm transition'
-          : 'px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white transition';
+        const base = 'flex-1 min-w-0 py-0.5 rounded-lg text-[11px] text-center whitespace-nowrap transition';
+        btn.className = k === shown
+          ? `${base} font-black bg-indigo-600 text-white shadow-sm`
+          : k === today
+            ? `${base} font-black bg-white text-indigo-700 ring-1 ring-indigo-300`
+            : `${base} font-bold text-slate-600 hover:bg-white`;
+        btn.title = k === today ? '오늘' : '';
       });
-      renderTimetableList();
     }
 
     // ---- 주안(주마다 다른 과목·활동) ----
@@ -3567,6 +3655,7 @@
       container.innerHTML = '';
 
       const activeDayKey = (currentTimetableDayView === 'auto') ? getTodayWeekdayKey() : currentTimetableDayView;
+      syncTimetableDayButtons();
       if (titleLabel) titleLabel.innerText = (currentTimetableDayView === 'auto') ? '오늘의 시간표' : `${DAY_NAME_MAP[activeDayKey]} 시간표`;
 
       // 이번 주 주안이 있으면 그 주 과목·활동, 없으면 기본 시간표
@@ -4894,6 +4983,60 @@
       return rows.map(r => r.map(c => c.replace(/[▼▾⏷]/g, '').trim()));
     }
 
+    // 한글(HWP)·워드·엑셀·구글 시트에서 표를 복사하면 클립보드에 표 모양(HTML)도 함께 들어옴.
+    // 그걸 칸 나눔 글자로 바꿔 붙여 넣음 → 합친 칸, 칸 안 줄바꿈도 제자리에 들어감. 표가 없으면 그냥 글자로 붙음
+    let cfgPlanPlainBackup = '';
+    function handleCfgPlanPaste(e) {
+      const cd = e.clipboardData || window.clipboardData;
+      if (!cd) return;
+      const html = cd.getData && cd.getData('text/html');
+      if (!html || !/<table/i.test(html)) { cfgPlanPlainBackup = ''; return; }
+      const rows = htmlTableToRows(html);
+      if (!rows.length) return;
+      e.preventDefault();
+      cfgPlanPlainBackup = cd.getData('text/plain') || '';
+      e.target.value = rowsToTsv(rows);
+      showToast(`표 ${rows.length}줄을 읽었어요. [표에 채우기]를 눌러 주세요.`);
+    }
+
+    function cellPlainText(cell) {
+      const c = cell.cloneNode(true);
+      c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+      c.querySelectorAll('p, div, li').forEach(p => p.append('\n'));
+      return (c.textContent || '').replace(/\u00a0/g, ' ').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+    }
+
+    // 가장 큰 표 하나를 2차원 칸으로 (합친 칸은 첫 칸에만 글자, 나머지는 빈칸)
+    function htmlTableToRows(html) {
+      let doc;
+      try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (e) { return []; }
+      const tables = Array.from(doc.querySelectorAll('table'));
+      if (!tables.length) return [];
+      const table = tables.reduce((a, b) => (b.querySelectorAll('td,th').length > a.querySelectorAll('td,th').length ? b : a));
+      const grid = [];
+      Array.from(table.rows).forEach((tr, ri) => {
+        grid[ri] = grid[ri] || [];
+        let ci = 0;
+        Array.from(tr.cells).forEach(cell => {
+          while (grid[ri][ci] !== undefined) ci++;
+          const rs = Math.max(1, parseInt(cell.getAttribute('rowspan'), 10) || 1);
+          const cs = Math.max(1, parseInt(cell.getAttribute('colspan'), 10) || 1);
+          const text = cellPlainText(cell);
+          for (let r = 0; r < rs; r++) {
+            grid[ri + r] = grid[ri + r] || [];
+            for (let c = 0; c < cs; c++) grid[ri + r][ci + c] = (r === 0 && c === 0) ? text : '';
+          }
+          ci += cs;
+        });
+      });
+      const width = Math.max(0, ...grid.map(r => r.length));
+      return grid.map(r => Array.from({ length: width }, (_, i) => r[i] || ''));
+    }
+
+    function rowsToTsv(rows) {
+      return rows.map(r => r.map(c => /[\t\n"]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join('\t')).join('\n');
+    }
+
     // 주간교육계획 표 → { week, periods: { '1': { mon: {sub, note} } } }
     function parsePlanPaste(text) {
       const rows = parseTsv(text);
@@ -4901,7 +5044,7 @@
       let cols = null;
       for (const r of rows) {
         const found = {};
-        r.forEach((c, idx) => { const m = /^(월|화|수|목|금)(요일)?$/.exec(c); if (m) { const key = WEEKDAYS[['월', '화', '수', '목', '금'].indexOf(m[1])]; if (found[key] === undefined) found[key] = idx; } });
+        r.forEach((c, idx) => { const m = /^(월|화|수|목|금)(요일)?(?![가-힣])/.exec(String(c).split("\n")[0].trim()); if (m) { const key = WEEKDAYS[['월', '화', '수', '목', '금'].indexOf(m[1])]; if (found[key] === undefined) found[key] = idx; } });
         if (Object.keys(found).length >= 3) { cols = found; break; }
       }
       // 날짜 줄 찾기 (월요일 칸의 12 / 14 같은 글자)
@@ -4925,7 +5068,7 @@
       const firstCol = cols ? Math.min(...Object.values(cols)) : 1;
       const dayCols = cols || { mon: firstCol, tue: firstCol + 1, wed: firstCol + 2, thu: firstCol + 3, fri: firstCol + 4 };
       const periodOf = r => {
-        for (let c = 0; c < firstCol; c++) { const m = /^([1-9])\s*(교시)?$/.exec(r[c] || ''); if (m) return m[1]; }
+        for (let c = 0; c < firstCol; c++) { const m = /^([1-9])(?:\s*교시)?(?:[\s(:.]|$)/.exec(String(r[c] || "").split("\n")[0].trim()); if (m) return m[1]; }   // 1, 1교시, 1(09:00) 모두
         return null;
       };
       const periods = {};
@@ -4935,7 +5078,8 @@
         if (p) {
           cur = p;
           periods[p] = periods[p] || {};
-          WEEKDAYS.forEach(d => { if (dayCols[d] !== undefined) periods[p][d] = { sub: r[dayCols[d]] || '', note: [] }; });
+          // 한 칸에 '국어(줄바꿈)6단원'처럼 같이 있으면 첫 줄은 과목, 나머지는 활동
+          WEEKDAYS.forEach(d => { if (dayCols[d] !== undefined) { const lines = String(r[dayCols[d]] || '').split('\n'); periods[p][d] = { sub: lines[0] || '', note: lines.slice(1).filter(Boolean) }; } });
           return;
         }
         if (!cur) return;
@@ -4950,8 +5094,9 @@
     function applyCfgPlanPaste() {
       const ta = document.getElementById('cfg-plan-paste');
       const text = ta ? ta.value : '';
-      if (!text.trim()) { showToast('먼저 구글 시트에서 칸을 복사해 붙여넣어 주세요.'); return; }
-      const res = parsePlanPaste(text);
+      if (!text.trim()) { showToast('먼저 한글·엑셀·구글 시트에서 표 칸을 복사해 붙여넣어 주세요.'); return; }
+      let res = parsePlanPaste(text);
+      if (!Object.keys(res.periods).length && cfgPlanPlainBackup) res = parsePlanPaste(cfgPlanPlainBackup);   // 표 모양으로 못 읽으면 글자로 다시
       const pKeys = Object.keys(res.periods);
       if (!pKeys.length) {
         showToast('교시 번호를 못 찾았어요. 맨 왼쪽 교시 번호(1, 2, 3…) 칸까지 같이 복사해 주세요.', 4000);
@@ -4972,6 +5117,7 @@
       });
       renderCfgPlan();
       if (ta) ta.value = '';
+      cfgPlanPlainBackup = '';
       showToast(`📒 ${shortMD(cfgPlanWeek)} 주 ${pKeys.length}개 교시를 채웠어요. 확인하고 [저장하기]를 눌러 주세요.`, 4000);
     }
 
@@ -6185,6 +6331,139 @@
     }
 
     // =====================================================================
+    // 업데이트 기록 · 새 소식 팝업 · 사용설명서
+    //   화면을 고칠 때마다 CHANGELOG 맨 위에 한 덩어리를 더함(v = 설정 창 버전 표시와 같은 값).
+    //   전자칠판 화면을 처음 켰을 때, 이 기기가 아직 못 본 덩어리들을 팝업으로 보여 줌(기기마다 기억).
+    // =====================================================================
+    const GUIDE_URL = 'https://claude.ai/artifact/4ngYSeXJzYtMCC3cc6X6BB';
+    const CHANGELOG = [
+      { v: '2026-12-17-8', date: '12월 17일', title: '한글(HWP) 표로 주안 붙여넣기', guide: 'u1', items: [
+        '주안 붙여넣기 칸에 <b>한글·워드 표</b>도 복사해 넣을 수 있어요. 합친 칸, 칸 안 여러 줄, ‘1교시(09:00)’ 같은 교시 칸도 알아서 읽어요.',
+        '한 칸에 ‘국어(줄바꿈)6단원’처럼 같이 적혀 있으면 첫 줄은 과목, 나머지는 활동으로 들어가요.'
+      ] },
+      { v: '2026-12-17-7', date: '12월 17일', title: '위젯 띠 깔끔하게 · 요일 단추', guide: 'u1', items: [
+        '위젯 띠의 🎨 A− A+ 단추는 평소엔 숨어 있어요. <b>띠를 톡 누르거나</b> 마우스를 올리면 나타나요(위젯 편집 중엔 늘 보여요).',
+        '시간표의 ‘오늘’ 단추를 없애고, <b>오늘 요일에 색</b>이 들어와요. 다른 요일을 누르면 그날 시간표, 오늘 요일을 다시 누르면 돌아와요.'
+      ] },
+      { v: '2026-12-17-6', date: '12월 17일', title: '업데이트 소식과 도움말', guide: 'u3', items: [
+        '새 버전을 처음 켜면 이렇게 <b>새로 바뀐 점</b>을 알려 줘요.',
+        '상단 바 <b>❓ 단추</b>(또는 설정 창의 버전 글씨)를 누르면 지난 업데이트 기록과 사용설명서를 볼 수 있어요.'
+      ] },
+      { v: '2026-12-17-5', date: '12월 17일', title: '시간표에 주안(그 주 활동) 보이기', guide: 'u1', items: [
+        '설정 → 📅 주간시간표에서 <b>과목만 / 과목 + 활동</b>을 골라요.',
+        '주마다 과목·활동을 <b>여러 주 미리</b> 넣어 두면 그 주가 되면 저절로 바뀌어요.',
+        '구글 시트·엑셀의 주간교육계획 표를 <b>복사해 붙여넣기</b>로 한 번에 채워요.',
+        '시간표 위젯을 훨씬 좁게 줄일 수 있어요.'
+      ] },
+      { v: '2026-12-17-4', date: '12월 17일', title: '현재 수업 안내 깜빡임 고침', items: [
+        '‘일과 종료’ 같은 글씨 뒤가 반짝이던 문제를 고쳤어요.'
+      ] },
+      { v: '2026-12-17-3', date: '12월 17일', title: '알림 돌려 보기 · 💡 기억해요 카드', guide: 'u2', items: [
+        '저장한 알림에 체크하면 칠판 알림판에서 <b>차례로 넘어가며</b> 보여 줘요(5~60초).',
+        '할 일 위젯에 <b>💡 기억해요</b> 카드가 생겼어요. 안내·당부용이라 모둠·학생 현황과 안 이어지고, 날짜를 넣으면 지난 뒤 저절로 회색이 돼요.'
+      ] },
+      { v: '2026-12-17-2', date: '12월 17일', title: '할 일 자동 회색 · 글자 색 · 모둠 글씨 맞춤', guide: 'u7', items: [
+        '학생(모둠)이 모두 완료하면 그 할 일 카드가 <b>저절로 회색</b>이 되고 가운데 줄이 그어져요.',
+        '위젯 띠의 <b>🎨</b>로 위젯마다 제목·설명 글자 색을 따로 골라요.',
+        '모둠 칸 글씨가 칸을 넘지 않게 저절로 작아져요.',
+        '현재 수업 안내 문장이 잘려 보이던 것을 고쳤어요.'
+      ] },
+      { v: '2026-12-15-14', date: '12월 15일', title: '소리·글꼴·학생 체크용 태블릿', guide: 'u8', items: [
+        '차임벨 소리 10가지, 내 소리 파일 올리기, 소리 크기 키움.',
+        '학생 체크용 태블릿 화면(아이들이 직접 완료 누르기).',
+        'IBM Plex Sans KR 글꼴 추가.'
+      ] },
+      { v: '2026-12-15-6', date: '12월 15일', title: '할 일 ↔ 모둠·학생 현황 연결', guide: 'u7', items: [
+        '할 일 카드를 톡 누르면 모둠·학생 현황이 그 할 일로 바뀌고, 카드마다 체크를 따로 기억해요.',
+        '모둠 칸에 아직 안 한 모둠원 이름이 보이고, 모둠과 학생이 서로 이어져요.',
+        '저장한 알림(⭐), 타이머 이름·숫자판, 위젯 자석 맞춤.'
+      ] }
+    ];
+    const APP_VERSION = CHANGELOG[0].v;
+    const SEEN_VERSION_KEY = 'woori_seen_version';
+
+    function getSeenVersion() { try { return localStorage.getItem(SEEN_VERSION_KEY); } catch (e) { return APP_VERSION; } }
+    function markVersionSeen() { try { localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch (e) {} updateHelpDot(); }
+
+    // 아직 못 본 기록들(처음 보는 기기는 가장 최근 날짜에 바뀐 것 모두)
+    function unseenChangelog() {
+      const seen = getSeenVersion();
+      if (seen === APP_VERSION) return [];
+      const idx = CHANGELOG.findIndex(e => e.v === seen);
+      return idx < 0 ? CHANGELOG.filter(e => e.date === CHANGELOG[0].date) : CHANGELOG.slice(0, idx);
+    }
+
+    function changelogHtml(entries, big) {
+      return entries.map(e => `
+        <div class="rounded-2xl border border-slate-200 ${big ? 'p-4' : 'p-3.5'} bg-white">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black">${e.date}</span>
+            <span class="${big ? 'text-lg' : 'text-base'} font-black text-slate-800">${e.title}</span>
+            ${e.guide ? `<button type="button" onclick="openGuidePage('${e.guide}')" class="ml-auto text-[11px] font-black text-indigo-600 hover:underline">설명 보기 →</button>` : ''}
+          </div>
+          <ul class="mt-2 space-y-1 ${big ? 'text-[15px]' : 'text-sm'} font-medium text-slate-600 list-disc pl-5 leading-relaxed">
+            ${e.items.map(it => `<li>${it}</li>`).join('')}
+          </ul>
+        </div>`).join('');
+    }
+
+    function maybeShowWhatsNew() {
+      updateHelpDot();
+      if (isRemoteView() || isCheckView()) return;
+      const list = unseenChangelog();
+      if (!list.length) return;
+      const body = document.getElementById('whatsnew-body');
+      if (body) body.innerHTML = changelogHtml(list.slice(0, 5), true);
+      document.getElementById('whatsnew-modal')?.classList.remove('hidden');
+    }
+
+    function closeWhatsNew() {
+      document.getElementById('whatsnew-modal')?.classList.add('hidden');
+      markVersionSeen();
+    }
+
+    function updateHelpDot() {
+      document.getElementById('help-new-dot')?.classList.toggle('hidden', getSeenVersion() === APP_VERSION);
+    }
+
+    const GUIDE_LINKS = [
+      ['i1', '🛠️ 처음 설치하기'], ['upd', '🔄 새 버전으로 바꾸기'], ['u5', '⚙️ 처음 한 번 해 둘 설정'],
+      ['u1', '🧩 칠판 위젯 7가지'], ['u7', '✅ 할 일 ↔ 모둠·학생 현황'], ['u2', '📢 알림 저장·돌려 보기'],
+      ['u3', '⏱️ 타이머·차임벨·위젯 옮기기'], ['u4', '📱 스마트폰 리모컨'], ['u8', '🧒 학생 체크용 태블릿'],
+      ['u6', '💬 자주 묻는 질문']
+    ];
+
+    function openGuidePage(anchor) {
+      const url = GUIDE_URL + (anchor ? `#${anchor}` : '');
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) copyText(url, '창이 막혀서 사용설명서 주소를 복사했어요. 인터넷 창에 붙여넣어 주세요.');
+    }
+
+    function openHelpModal(tab) {
+      const v = document.getElementById('help-version-text');
+      if (v) v.innerText = `지금 버전 ${APP_VERSION}`;
+      const log = document.getElementById('help-pane-log');
+      if (log) log.innerHTML = changelogHtml(CHANGELOG, false) + `<p class="text-[11px] font-bold text-slate-400 text-center pt-1">이보다 앞선 기록은 사용설명서에서 볼 수 있어요.</p>`;
+      const links = document.getElementById('help-guide-links');
+      if (links) links.innerHTML = GUIDE_LINKS.map(([a, t]) => `<button type="button" onclick="openGuidePage('${a}')" class="text-left px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-sm font-black text-slate-700">${t}</button>`).join('');
+      switchHelpTab(tab === 'guide' ? 'guide' : 'log');
+      document.getElementById('help-modal')?.classList.remove('hidden');
+      markVersionSeen();
+    }
+
+    function switchHelpTab(tab) {
+      ['log', 'guide'].forEach(t => {
+        document.getElementById(`help-pane-${t}`)?.classList.toggle('hidden', t !== tab);
+        const b = document.getElementById(`help-tab-${t}`);
+        if (b) b.className = `py-2.5 px-4 border-b-2 text-sm font-black ${t === tab ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-400 hover:text-slate-700'}`;
+      });
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal')?.classList.add('hidden');
+    }
+
+    // =====================================================================
     // 코드 파일(Code.gs) 새 버전 알림
     //   화면(이 파일)은 깃허브에서 저절로 새 버전이 되지만, 코드 파일은 각자 붙여넣어야 함.
     //   코드 파일을 꼭 바꿔야 하는 기능을 낼 때: Code.gs의 SERVER_VERSION과 아래 REQUIRED_SERVER_VERSION을 같은 값으로 올림.
@@ -6236,12 +6515,14 @@
       renderChimeLists();
       decideInitialViewMode();
       setupFontColorButtons();
+      setupWidgetBarTap();
       selectRemoteMemoKind('task');
       watchGroupGridSize();
       initSavedCustomFont();
       initLocalSounds();
       updateCodeVersionUI();
       startApp();
+      setTimeout(maybeShowWhatsNew, 1500);   // 새 버전이면 바뀐 점 팝업(로그인 화면이 떠 있으면 그 아래에 있다가 로그인 뒤 보임)
       setInterval(updateLiveClockAndPeriod, 1000);
       setInterval(tickTimer, 1000);
       setInterval(tickNoticeRotation, 1000);
