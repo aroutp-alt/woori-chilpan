@@ -717,7 +717,7 @@
           <button onclick="changeWidgetFontScale('notice', 10)" class="px-2 py-0.5 bg-black/20 hover:bg-black/30 rounded text-[10px] font-bold text-white transition">A+</button>
         </div>
       </div>
-      <div class="widget-content flex-1 flex flex-col justify-start overflow-y-auto px-1.5 py-0.5">
+      <div class="widget-content flex-1 flex flex-col justify-start overflow-y-auto px-1.5 py-0.5" onclick="advanceNoticeRotation(event)">
         <h2 id="board-notice-title" data-fs="20" class="fc-title font-black theme-text-main leading-tight text-xl">등록된 공지사항이 없습니다.</h2>
         <p id="board-notice-body" data-fs="12" class="font-bold theme-text-sub mt-1 whitespace-pre-line leading-relaxed text-xs">스마트폰 리모컨이나 설정에서 공지를 입력해주세요.</p>
       </div>
@@ -1061,7 +1061,7 @@
           </div>
           <div>
             <!-- 코드를 고칠 때마다 날짜를 바꿔 두면, 각 기기가 최신 버전인지 여기서 확인할 수 있음 -->
-            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <button type="button" id="app-version-label" onclick="openHelpModal('log')" title="업데이트 기록 보기" class="ml-1 text-[10px] font-bold text-slate-400 hover:text-indigo-600 underline decoration-dotted align-middle">버전 2026-12-17-9</button><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
+            <h3 class="text-base font-black text-slate-800">교실 종합 설정 <button type="button" id="app-version-label" onclick="openHelpModal('log')" title="업데이트 기록 보기" class="ml-1 text-[10px] font-bold text-slate-400 hover:text-indigo-600 underline decoration-dotted align-middle">버전 2026-12-17-10</button><span id="code-version-status" class="ml-1 text-[10px] font-bold align-middle"></span></h3>
             <p class="text-[11px] text-slate-500">테마 색상, 배경 패턴, TTF 글꼴, 시간표, 시정표, 학생 명단, 차임벨, 비밀번호를 설정할 수 있습니다.</p>
           </div>
         </div>
@@ -3857,7 +3857,12 @@
 
     function getNoticeRotation() {
       const r = appState.noticeRotation;
-      return { on: !!(r && r.on), sec: (r && NOTICE_ROTATE_SECONDS.includes(Number(r.sec))) ? Number(r.sec) : 10 };
+      return {
+        on: !!(r && r.on),
+        sec: (r && NOTICE_ROTATE_SECONDS.includes(Number(r.sec))) ? Number(r.sec) : 10,
+        at: (r && Number(r.at)) || 0,        // 알림판을 눌러 넘긴 때(ms). 이때부터 시간을 다시 셈
+        start: (r && Number(r.start)) || 0   // 그때 보여 준 차례
+      };
     }
 
     function rotatingNoticeList() {
@@ -3869,8 +3874,20 @@
       if (!r.on) return null;
       const list = rotatingNoticeList();
       if (!list.length) return null;
-      const index = Math.floor(Date.now() / (r.sec * 1000)) % list.length;
+      const step = r.at ? r.start + Math.floor(Math.max(0, Date.now() - r.at) / (r.sec * 1000)) : Math.floor(Date.now() / (r.sec * 1000));
+      const index = ((step % list.length) + list.length) % list.length;
       return { item: list[index], index, total: list.length };
+    }
+
+    // 알림판을 톡 누르면 돌려 보기 중인 다음 알림으로 바로 넘어감(그때부터 시간을 다시 셈, 모든 화면 같이)
+    function advanceNoticeRotation(e) {
+      if (document.getElementById('board-canvas')?.classList.contains('edit-mode')) return;
+      if (e && e.target.closest('button, a, input, textarea')) return;
+      const rot = currentRotatingNotice();
+      if (!rot || rot.total < 2) return;
+      appState.noticeRotation = { ...getNoticeRotation(), at: Date.now(), start: rot.index + 1 };
+      saveStateToServer();
+      renderNotice();
     }
 
     // 1초마다: 돌아가며 보여 줄 차례가 바뀌었을 때만 다시 그림
@@ -3881,7 +3898,7 @@
 
     function setNoticeRotation(on, sec) {
       const r = getNoticeRotation();
-      appState.noticeRotation = { on: on === undefined ? r.on : !!on, sec: sec === undefined ? r.sec : Number(sec) };
+      appState.noticeRotation = { ...r, on: on === undefined ? r.on : !!on, sec: sec === undefined ? r.sec : Number(sec) };
       if (appState.noticeRotation.on && !rotatingNoticeList().length) {
         showToast('먼저 돌아가며 보여 줄 알림을 체크해 주세요. ☑️');
       } else if (on !== undefined) {
@@ -3916,6 +3933,9 @@
 
       // 체크한 저장 알림을 돌아가며 보여 주기: 시각으로 순서를 정해 모든 화면이 같은 알림을 보여 줌
       const rot = currentRotatingNotice();
+      const noticeBox = noticeTitle.parentElement;
+      noticeBox.style.cursor = (rot && rot.total > 1) ? "pointer" : "";
+      noticeBox.title = (rot && rot.total > 1) ? "누르면 다음 알림으로 바로 넘어가요" : "";
       if (rot) {
         const changed = noticeRotationShownId !== rot.item.id;
         noticeTitle.innerText = rot.item.title || '';
@@ -6365,6 +6385,9 @@
     // =====================================================================
     const GUIDE_URL = 'https://claude.ai/artifact/4ngYSeXJzYtMCC3cc6X6BB';
     const CHANGELOG = [
+      { v: '2026-12-17-10', date: '12월 17일', title: '알림판 눌러서 다음 알림', guide: 'u2', items: [
+        '알림을 돌려 보는 중에 <b>알림판 글씨를 톡 누르면</b> 다음 알림으로 바로 넘어가요. 누른 때부터 시간을 다시 세요(모든 화면 같이).'
+      ] },
       { v: '2026-12-17-9', date: '12월 17일', title: '모둠 현황 한 줄 띠 보기', guide: 'u1', items: [
         '모둠 활동 현황 위젯을 <b>납작하게 줄이면</b> 모둠이 <b>한 줄</b>로 늘어서요. 학생 현황 위에 띠처럼 두기 좋아요.',
         '띠 보기에선 활동명 칸이 숨고, 위젯 제목 옆에 ‘· 1/4 완료’가 보여요. 다시 키우면 원래대로 돌아와요.'
